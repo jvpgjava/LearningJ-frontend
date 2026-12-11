@@ -59,15 +59,15 @@ O Playwright precisa do navegador instalado uma vez: `npx playwright install chr
 
 Resultados medidos em 11/12/2026 (Node 24.22.1, Angular 22.3.3):
 
-| Verificação             | Resultado                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| `npm run build:prod`    | OK — bundle inicial 372,85 kB (95,45 kB transferidos), dentro dos budgets              |
-| `npm test`              | 97 testes, 97 passaram                                                                 |
-| `npm run test:coverage` | linhas 97,00%, statements 97,21%, funções 89,09%, branches 86,08% (meta: 85/85/85/80)  |
-| `npm run e2e`           | 21 passaram, 1 ignorado por design (menu móvel só existe no viewport móvel)            |
-| `npm run lint`          | sem erros                                                                              |
-| `npm run format:check`  | sem divergências                                                                       |
-| Segredos                | nenhum segredo no código-fonte ou bundle; nenhum `bypassSecurityTrustHtml`             |
+| Verificação             | Resultado                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `npm run build:prod`    | OK — bundle inicial 372,85 kB (95,45 kB transferidos), dentro dos budgets             |
+| `npm test`              | 97 testes, 97 passaram                                                                |
+| `npm run test:coverage` | linhas 97,00%, statements 97,21%, funções 89,09%, branches 86,08% (meta: 85/85/85/80) |
+| `npm run e2e`           | 21 passaram, 1 ignorado por design (menu móvel só existe no viewport móvel)           |
+| `npm run lint`          | sem erros                                                                             |
+| `npm run format:check`  | sem divergências                                                                      |
+| Segredos                | nenhum segredo no código-fonte ou bundle; nenhum `bypassSecurityTrustHtml`            |
 
 ## Status — fase W01 (fundação e UI) concluída em 11/12/2026
 
