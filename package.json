@@ -1,0 +1,47 @@
+{
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "description": "Aplicação web da plataforma educacional aberta LearningJ — Angular 22 (fundação W01).",
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.16.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.0.0"
+  },
+  "name": "learningj-frontend",
+  "packageManager": "npm@10.9.4",
+  "private": true,
+  "scripts": {
+    "build": "ng build",
+    "build:prod": "ng build --configuration production",
+    "e2e": "playwright test",
+    "e2e:ui": "playwright test --ui",
+    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"*.{json,md,mjs,ts}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html,css}\" \"*.{json,md,mjs,ts}\"",
+    "lint": "eslint \"src/**/*.{ts,html}\"",
+    "lint:fix": "eslint \"src/**/*.{ts,html}\" --fix",
+    "ng": "ng",
+    "start": "ng serve",
+    "test": "ng test --watch=false",
+    "test:coverage": "ng test --watch=false --coverage --coverage-reporters=text --coverage-reporters=json-summary --coverage-reporters=html",
+    "watch": "ng build --watch --configuration development"
+  },
+  "version": "0.1.0"
+}
