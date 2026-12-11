@@ -45,6 +45,9 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
             </li>
             @if (session.isAuthenticated()) {
               <li>
+                <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
+              </li>
+              <li>
                 <button type="button" class="btn btn-ghost" (click)="logout()">Sair</button>
               </li>
             } @else {

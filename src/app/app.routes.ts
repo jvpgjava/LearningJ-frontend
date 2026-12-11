@@ -6,6 +6,7 @@ import { AppHomePageComponent } from './features/app-home/app-home.page';
 import { LoginPageComponent } from './features/auth/login.page';
 import { DemoPageComponent } from './features/demo/demo.page';
 import { HomePageComponent } from './features/home/home.page';
+import { ProfilePageComponent } from './features/profile/profile.page';
 
 export const routes: Routes = [
   {
@@ -38,6 +39,11 @@ export const routes: Routes = [
         path: '',
         component: AppHomePageComponent,
         title: 'Área do aluno — LearningJ',
+      },
+      {
+        path: 'perfil',
+        component: ProfilePageComponent,
+        title: 'Meu perfil — LearningJ',
       },
     ],
   },

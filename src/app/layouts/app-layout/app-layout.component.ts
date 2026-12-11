@@ -24,6 +24,9 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               </a>
             </li>
             <li>
+              <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
+            </li>
+            <li>
               <a
                 routerLink="/"
                 routerLinkActive="active"
