@@ -1,7 +1,9 @@
 import { Routes } from '@angular/router';
 import { AppLayoutComponent } from './layouts/app-layout/app-layout.component';
 import { PublicLayoutComponent } from './layouts/public-layout/public-layout.component';
+import { authGuard } from './core/auth/auth.guard';
 import { AppHomePageComponent } from './features/app-home/app-home.page';
+import { LoginPageComponent } from './features/auth/login.page';
 import { DemoPageComponent } from './features/demo/demo.page';
 import { HomePageComponent } from './features/home/home.page';
 
@@ -20,11 +22,17 @@ export const routes: Routes = [
         component: DemoPageComponent,
         title: 'Componentes — LearningJ',
       },
+      {
+        path: 'entrar',
+        component: LoginPageComponent,
+        title: 'Entrar — LearningJ',
+      },
     ],
   },
   {
     path: 'app',
     component: AppLayoutComponent,
+    canActivate: [authGuard],
     children: [
       {
         path: '',

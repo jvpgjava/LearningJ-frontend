@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SessionService } from '../../core/auth/session.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
 
 @Component({
@@ -42,6 +43,15 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
             <li>
               <a routerLink="/app" routerLinkActive="active">Área do aluno</a>
             </li>
+            @if (session.isAuthenticated()) {
+              <li>
+                <button type="button" class="btn btn-ghost" (click)="logout()">Sair</button>
+              </li>
+            } @else {
+              <li>
+                <a routerLink="/entrar" routerLinkActive="active">Entrar</a>
+              </li>
+            }
           </ul>
         </nav>
         <app-theme-toggle />
@@ -148,5 +158,10 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
   `,
 })
 export class PublicLayoutComponent {
+  readonly session = inject(SessionService);
   readonly menuOpen = signal(false);
+
+  logout(): void {
+    void this.session.logout();
+  }
 }

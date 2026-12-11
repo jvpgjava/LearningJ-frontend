@@ -14,7 +14,8 @@ import { RouterLink } from '@angular/router';
         professores, pesquisadores e autores.
       </p>
       <p>
-        <a class="btn btn-primary" routerLink="/componentes">Ver os componentes da interface</a>
+        <a class="btn btn-primary" routerLink="/entrar">Entrar</a>
+        <a class="btn btn-secondary" routerLink="/componentes">Ver os componentes da interface</a>
         <a class="btn btn-secondary" routerLink="/app">Área do aluno</a>
       </p>
     </section>
@@ -27,8 +28,8 @@ import { RouterLink } from '@angular/router';
         <li>Comunidade, blog e fórum com moderação.</li>
       </ul>
       <p>
-        Esta versão traz apenas a fundação da interface. Catálogo, login e aprendizagem chegam nas
-        próximas fases.
+        Esta versão traz a fundação da interface e a autenticação via BFF. Catálogo e aprendizagem
+        chegam nas próximas fases.
       </p>
     </section>
   `,

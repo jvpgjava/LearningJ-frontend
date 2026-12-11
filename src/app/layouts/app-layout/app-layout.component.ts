@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SessionService } from '../../core/auth/session.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
 
 @Component({
@@ -30,6 +31,9 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               >
                 Início
               </a>
+            </li>
+            <li>
+              <button type="button" class="btn btn-ghost" (click)="logout()">Sair</button>
             </li>
           </ul>
         </nav>
@@ -100,4 +104,10 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
     }
   `,
 })
-export class AppLayoutComponent {}
+export class AppLayoutComponent {
+  readonly session = inject(SessionService);
+
+  logout(): void {
+    void this.session.logout();
+  }
+}

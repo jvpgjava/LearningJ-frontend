@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { SessionService } from './core/auth/session.service';
 import { ToastComponent } from './core/toast/toast.component';
 import { ErrorBoundaryComponent } from './shared/ui/error-boundary/error-boundary.component';
 
@@ -14,4 +15,12 @@ import { ErrorBoundaryComponent } from './shared/ui/error-boundary/error-boundar
     <app-toast />
   `,
 })
-export class App {}
+export class App implements OnInit {
+  private readonly session = inject(SessionService);
+
+  ngOnInit(): void {
+    // Restaura a sessão em segundo plano, sem bloquear a primeira renderização:
+    // com o BFF indisponível, a página pública continua abrindo.
+    void this.session.restore();
+  }
+}
