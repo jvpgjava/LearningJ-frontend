@@ -1,0 +1,103 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
+
+@Component({
+  selector: 'app-app-layout',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
+    <div class="app-shell">
+      <header class="app-header">
+        <a class="brand" routerLink="/" aria-label="LearningJ — página inicial">LearningJ</a>
+        <nav aria-label="Navegação da área do aluno">
+          <ul>
+            <li>
+              <a
+                routerLink="/app"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                Área do aluno
+              </a>
+            </li>
+            <li>
+              <a
+                routerLink="/"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                Início
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <app-theme-toggle />
+      </header>
+      <main id="conteudo-principal" class="content" tabindex="-1">
+        <router-outlet />
+      </main>
+    </div>
+  `,
+  styles: `
+    .app-shell {
+      min-height: 100vh;
+      background: var(--color-surface);
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface-raised);
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--color-text);
+      text-decoration: none;
+    }
+
+    nav {
+      margin-left: auto;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 0.25rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    nav a {
+      display: block;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-md);
+      color: var(--color-text);
+      text-decoration: none;
+    }
+
+    nav a:hover {
+      background: var(--color-surface);
+    }
+
+    nav a.active {
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .content {
+      max-width: var(--max-content-width);
+      margin: 0 auto;
+      padding: 2rem 1rem 3rem;
+    }
+  `,
+})
+export class AppLayoutComponent {}
