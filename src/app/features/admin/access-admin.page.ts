@@ -2,7 +2,13 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { IdentityApiService } from '../../core/auth/identity-api.service';
-import type { CreatorApplication, Organization, Role } from '../../core/auth/models';
+import type {
+  CreatorApplication,
+  CreatorDecision,
+  Organization,
+  Role,
+  ScopeType,
+} from '../../core/auth/models';
 import { problemMessage } from '../../core/http/problem-details';
 import { ToastService } from '../../core/toast/toast.service';
 import { FormFieldComponent } from '../../shared/ui/form-field/form-field.component';
@@ -14,6 +20,18 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
   REJECTED: 'Rejeitado',
   REVOKED: 'Revogado',
 };
+
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,198}$/;
+
+function suggestSlug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 199);
+}
 
 @Component({
   selector: 'app-access-admin-page',
@@ -42,11 +60,12 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
           <p>Nenhum papel cadastrado.</p>
         } @else {
           <ul>
-            @for (role of roles(); track role.id) {
+            @for (role of roles(); track role.code) {
               <li>
-                <strong>{{ role.name }}</strong>
-                @if (role.description) {
-                  — {{ role.description }}
+                <strong>{{ role.code }}</strong>
+                — {{ role.description }} (nível {{ role.rank }})
+                @if (role.permissions.length > 0) {
+                  — {{ role.permissions.join(', ') }}
                 }
               </li>
             }
@@ -54,28 +73,60 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
         }
         <form (submit)="onCreateRole($event)" novalidate>
           <app-form-field
-            controlId="papel-nome"
-            label="Nome do papel"
-            hint="Ex.: TEACHER, COURSE_REVIEWER."
+            controlId="papel-codigo"
+            label="Código do papel"
+            hint="Ex.: TEACHER, COURSE_REVIEWER. Letras maiúsculas e underline."
             [error]="roleError()"
             [required]="true"
           >
             <input
-              id="papel-nome"
+              id="papel-codigo"
               class="field-input"
               type="text"
-              name="roleName"
-              [(ngModel)]="roleName"
+              name="roleCode"
+              [(ngModel)]="roleCode"
               [attr.aria-invalid]="roleError() ? true : null"
+              autocomplete="off"
             />
           </app-form-field>
-          <app-form-field controlId="papel-descricao" label="Descrição" hint="Opcional.">
+          <app-form-field controlId="papel-descricao" label="Descrição" [required]="true">
             <input
               id="papel-descricao"
               class="field-input"
               type="text"
               name="roleDescription"
               [(ngModel)]="roleDescription"
+            />
+          </app-form-field>
+          <app-form-field
+            controlId="papel-nivel"
+            label="Nível (rank)"
+            hint="Número de 0 a 100; níveis maiores delegam para níveis menores."
+            [required]="true"
+          >
+            <input
+              id="papel-nivel"
+              class="field-input"
+              type="number"
+              name="roleRank"
+              min="0"
+              max="100"
+              [(ngModel)]="roleRank"
+            />
+          </app-form-field>
+          <app-form-field
+            controlId="papel-permissoes"
+            label="Permissões"
+            hint="Separadas por vírgula. Ex.: course:create, course:review."
+            [required]="true"
+          >
+            <input
+              id="papel-permissoes"
+              class="field-input"
+              type="text"
+              name="rolePermissions"
+              [(ngModel)]="rolePermissions"
+              autocomplete="off"
             />
           </app-form-field>
           <p>
@@ -105,49 +156,63 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
             id="grant-usuario"
             class="field-input"
             type="text"
-            name="subjectId"
-            [(ngModel)]="grantSubjectId"
+            name="userId"
+            [(ngModel)]="grantUserId"
             [attr.aria-invalid]="grantError() ? true : null"
             autocomplete="off"
           />
         </app-form-field>
-        <app-form-field controlId="grant-papel" label="ID do papel" [required]="true">
+        <app-form-field
+          controlId="grant-papel"
+          label="Código do papel"
+          hint="Ex.: TEACHER, ADMIN."
+          [required]="true"
+        >
           <input
             id="grant-papel"
             class="field-input"
             type="text"
-            name="roleId"
-            [(ngModel)]="grantRoleId"
+            name="roleCode"
+            [(ngModel)]="grantRoleCode"
             autocomplete="off"
           />
         </app-form-field>
-        <app-form-field
-          controlId="grant-escopo"
-          label="Tipo de escopo"
-          hint="Ex.: GLOBAL, ORGANIZATION, COURSE."
-          [required]="true"
-        >
-          <input
+        <app-form-field controlId="grant-escopo" label="Tipo de escopo" [required]="true">
+          <select
             id="grant-escopo"
-            class="field-input"
-            type="text"
+            class="field-select"
             name="scopeType"
             [(ngModel)]="grantScopeType"
-            autocomplete="off"
-          />
+          >
+            <option value="GLOBAL">GLOBAL</option>
+            <option value="ORGANIZATION">ORGANIZATION</option>
+            <option value="COURSE">COURSE</option>
+            <option value="TEAM">TEAM</option>
+          </select>
         </app-form-field>
+        @if (grantScopeType !== 'GLOBAL') {
+          <app-form-field controlId="grant-escopo-id" label="ID do escopo" [required]="true">
+            <input
+              id="grant-escopo-id"
+              class="field-input"
+              type="text"
+              name="scopeId"
+              [(ngModel)]="grantScopeId"
+              autocomplete="off"
+            />
+          </app-form-field>
+        }
         <app-form-field
-          controlId="grant-escopo-id"
-          label="ID do escopo"
-          hint="Opcional para escopo global."
+          controlId="grant-expira"
+          label="Expira em"
+          hint="Opcional. Deixe em branco para concessão sem expiração."
         >
           <input
-            id="grant-escopo-id"
+            id="grant-expira"
             class="field-input"
-            type="text"
-            name="scopeId"
-            [(ngModel)]="grantScopeId"
-            autocomplete="off"
+            type="datetime-local"
+            name="grantExpiresAt"
+            [(ngModel)]="grantExpiresAt"
           />
         </app-form-field>
         <p>
@@ -203,7 +268,12 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
         } @else {
           <ul>
             @for (organization of organizations(); track organization.id) {
-              <li>{{ organization.name }}</li>
+              <li>
+                {{ organization.name }}
+                @if (organization.slug) {
+                  ({{ organization.slug }})
+                }
+              </li>
             }
           </ul>
         }
@@ -220,7 +290,26 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
               type="text"
               name="organizationName"
               [(ngModel)]="organizationName"
+              (ngModelChange)="onOrganizationNameChange($event)"
               [attr.aria-invalid]="organizationError() ? true : null"
+            />
+          </app-form-field>
+          <app-form-field
+            controlId="org-slug"
+            label="Slug"
+            hint="Minúsculas, números e hífens. Sugerido a partir do nome; edite se precisar."
+            [error]="organizationSlugError()"
+            [required]="true"
+          >
+            <input
+              id="org-slug"
+              class="field-input"
+              type="text"
+              name="organizationSlug"
+              [(ngModel)]="organizationSlug"
+              (ngModelChange)="slugTouched = true"
+              [attr.aria-invalid]="organizationSlugError() ? true : null"
+              autocomplete="off"
             />
           </app-form-field>
           <p>
@@ -251,17 +340,18 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
             @for (application of pendingApplications(); track application.id) {
               <li>
                 <p>
-                  <strong>{{ application.role }}</strong> — {{ application.justification }}
+                  <strong>{{ application.requestedRole }}</strong> — {{ application.justification }}
                 </p>
                 <p class="muted">
-                  Pedido {{ application.id }} · {{ statusLabel(application.status) }}
+                  Pedido {{ application.id }} · {{ statusLabel(application.status) }} · escopo
+                  {{ application.scopeType }}
                 </p>
                 <p>
                   <button
                     type="button"
                     class="btn btn-primary"
                     [disabled]="decidingId() === application.id"
-                    (click)="decide(application.id, true)"
+                    (click)="decide(application.id, 'APPROVED')"
                   >
                     Aprovar
                   </button>
@@ -269,7 +359,7 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
                     type="button"
                     class="btn btn-danger"
                     [disabled]="decidingId() === application.id"
-                    (click)="decide(application.id, false)"
+                    (click)="decide(application.id, 'REJECTED')"
                   >
                     Rejeitar
                   </button>
@@ -353,20 +443,26 @@ export class AccessAdminPageComponent implements OnInit {
   readonly organizationsError = signal<string | null>(null);
   readonly creatingOrganization = signal(false);
   readonly organizationError = signal<string | undefined>(undefined);
+  readonly organizationSlugError = signal<string | undefined>(undefined);
 
   readonly applications = signal<readonly CreatorApplication[]>([]);
   readonly loadingApplications = signal(true);
   readonly applicationsError = signal<string | null>(null);
   readonly decidingId = signal<string | null>(null);
 
-  roleName = '';
+  roleCode = '';
   roleDescription = '';
-  grantSubjectId = '';
-  grantRoleId = '';
-  grantScopeType = 'GLOBAL';
+  roleRank: number | null = 10;
+  rolePermissions = '';
+  grantUserId = '';
+  grantRoleCode = '';
+  grantScopeType: ScopeType = 'GLOBAL';
   grantScopeId = '';
+  grantExpiresAt = '';
   revokeGrantId = '';
   organizationName = '';
+  organizationSlug = '';
+  slugTouched = false;
 
   ngOnInit(): void {
     this.loadRoles();
@@ -380,6 +476,12 @@ export class AccessAdminPageComponent implements OnInit {
 
   statusLabel(status: CreatorApplication['status']): string {
     return STATUS_LABELS[status];
+  }
+
+  onOrganizationNameChange(name: string): void {
+    if (!this.slugTouched) {
+      this.organizationSlug = suggestSlug(name);
+    }
   }
 
   async loadRoles(): Promise<void> {
@@ -420,20 +522,39 @@ export class AccessAdminPageComponent implements OnInit {
 
   async onCreateRole(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    const name = this.roleName.trim();
-    if (!name) {
-      this.roleError.set('Informe o nome do papel.');
+    const code = this.roleCode.trim().toUpperCase();
+    const description = this.roleDescription.trim();
+    const permissions = this.rolePermissions
+      .split(',')
+      .map((permission) => permission.trim())
+      .filter(Boolean);
+    if (!code) {
+      this.roleError.set('Informe o código do papel.');
+      return;
+    }
+    if (!description) {
+      this.roleError.set('Informe a descrição do papel.');
+      return;
+    }
+    if (this.roleRank === null || this.roleRank < 0 || this.roleRank > 100) {
+      this.roleError.set('Informe um nível de 0 a 100.');
+      return;
+    }
+    if (permissions.length === 0) {
+      this.roleError.set('Informe ao menos uma permissão.');
       return;
     }
     this.roleError.set(undefined);
     this.creatingRole.set(true);
     try {
       const created = await firstValueFrom(
-        this.identity.createRole({ name, description: this.roleDescription.trim() || null }),
+        this.identity.createRole({ code, description, rank: this.roleRank, permissions }),
       );
       this.roles.update((items) => [...items, created]);
-      this.roleName = '';
+      this.roleCode = '';
       this.roleDescription = '';
+      this.roleRank = 10;
+      this.rolePermissions = '';
       this.toast.success('Papel criado.');
     } catch (error) {
       this.toast.error(problemMessage(error));
@@ -444,11 +565,16 @@ export class AccessAdminPageComponent implements OnInit {
 
   async onCreateGrant(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    const subjectId = this.grantSubjectId.trim();
-    const roleId = this.grantRoleId.trim();
-    const scopeType = this.grantScopeType.trim();
-    if (!subjectId || !roleId || !scopeType) {
-      this.grantError.set('Informe usuário, papel e tipo de escopo.');
+    const userId = this.grantUserId.trim();
+    const roleCode = this.grantRoleCode.trim().toUpperCase();
+    const scopeType = this.grantScopeType;
+    const scopeId = this.grantScopeId.trim();
+    if (!userId || !roleCode) {
+      this.grantError.set('Informe usuário e código do papel.');
+      return;
+    }
+    if (scopeType !== 'GLOBAL' && !scopeId) {
+      this.grantError.set('Informe o ID do escopo.');
       return;
     }
     this.grantError.set(undefined);
@@ -456,11 +582,12 @@ export class AccessAdminPageComponent implements OnInit {
     try {
       const created = await firstValueFrom(
         this.identity.createGrant({
-          subjectId,
-          roleId,
+          userId,
+          roleCode,
           scopeType,
-          scopeId: this.grantScopeId.trim() || null,
-          expiresAt: null,
+          scopeId: scopeType === 'GLOBAL' ? null : scopeId,
+          startsAt: null,
+          expiresAt: this.grantExpiresAt ? new Date(this.grantExpiresAt).toISOString() : null,
         }),
       );
       this.createdGrantId.set(created.id);
@@ -498,16 +625,26 @@ export class AccessAdminPageComponent implements OnInit {
   async onCreateOrganization(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     const name = this.organizationName.trim();
+    const slug = this.organizationSlug.trim().toLowerCase();
     if (!name) {
       this.organizationError.set('Informe o nome da organização.');
       return;
     }
+    if (!SLUG_PATTERN.test(slug)) {
+      this.organizationSlugError.set(
+        'Slug inválido: use minúsculas, números e hífens (mín. 2 caracteres).',
+      );
+      return;
+    }
     this.organizationError.set(undefined);
+    this.organizationSlugError.set(undefined);
     this.creatingOrganization.set(true);
     try {
-      const created = await firstValueFrom(this.identity.createOrganization({ name }));
+      const created = await firstValueFrom(this.identity.createOrganization({ name, slug }));
       this.organizations.update((items) => [...items, created]);
       this.organizationName = '';
+      this.organizationSlug = '';
+      this.slugTouched = false;
       this.toast.success('Organização criada.');
     } catch (error) {
       this.toast.error(problemMessage(error));
@@ -516,17 +653,12 @@ export class AccessAdminPageComponent implements OnInit {
     }
   }
 
-  async decide(id: string, approved: boolean): Promise<void> {
+  async decide(id: string, decision: CreatorDecision): Promise<void> {
     this.decidingId.set(id);
     try {
-      const decided = await firstValueFrom(
-        this.identity.decideApplication(id, {
-          approved,
-          reason: approved ? 'Aprovado pela revisão.' : 'Rejeitado pela revisão.',
-        }),
-      );
+      const decided = await firstValueFrom(this.identity.decideApplication(id, { decision }));
       this.applications.update((items) => items.map((item) => (item.id === id ? decided : item)));
-      this.toast.success(approved ? 'Pedido aprovado.' : 'Pedido rejeitado.');
+      this.toast.success(decision === 'APPROVED' ? 'Pedido aprovado.' : 'Pedido rejeitado.');
     } catch (error) {
       this.toast.error(problemMessage(error));
     } finally {
