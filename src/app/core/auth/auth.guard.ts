@@ -6,6 +6,8 @@ import { ADMIN_PANEL_PERMISSIONS } from './models';
 import { SessionService } from './session.service';
 import { ToastService } from '../toast/toast.service';
 
+export { creatorGuard } from './creator.guard';
+
 /**
  * Guards de UX apenas: nunca substituem a autorização do backend, que nega
  * 401/403 em cada requisição sem permissão.

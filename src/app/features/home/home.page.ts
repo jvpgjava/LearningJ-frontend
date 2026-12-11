@@ -14,6 +14,7 @@ import { RouterLink } from '@angular/router';
         professores, pesquisadores e autores.
       </p>
       <p>
+        <a class="btn btn-primary" routerLink="/cursos">Explorar cursos</a>
         <a class="btn btn-primary" routerLink="/entrar">Entrar</a>
         <a class="btn btn-secondary" routerLink="/componentes">Ver os componentes da interface</a>
         <a class="btn btn-secondary" routerLink="/app">Área do aluno</a>
@@ -28,8 +29,8 @@ import { RouterLink } from '@angular/router';
         <li>Comunidade, blog e fórum com moderação.</li>
       </ul>
       <p>
-        Esta versão traz a fundação da interface e a autenticação via BFF. Catálogo e aprendizagem
-        chegam nas próximas fases.
+        Esta versão traz a fundação da interface, a autenticação via BFF, o catálogo público de
+        cursos, o Creator Studio e a área de aprendizagem com progresso, anotações e favoritos.
       </p>
     </section>
   `,

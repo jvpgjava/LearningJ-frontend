@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IdentityApiService } from '../../core/auth/identity-api.service';
 import { ADMIN_PANEL_PERMISSIONS } from '../../core/auth/models';
+import { CREATOR_STUDIO_PERMISSIONS } from '../../core/auth/creator.guard';
 import { SessionService } from '../../core/auth/session.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
 
@@ -27,8 +28,16 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               </a>
             </li>
             <li>
+              <a routerLink="/app/meus-cursos" routerLinkActive="active">Meus cursos</a>
+            </li>
+            <li>
               <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
             </li>
+            @if (identity.hasAnyPermission(...creatorPermissions)) {
+              <li>
+                <a routerLink="/creator" routerLinkActive="active">Creator Studio</a>
+              </li>
+            }
             @if (identity.hasAnyPermission(...adminPermissions)) {
               <li>
                 <a routerLink="/admin/acessos" routerLinkActive="active">Acessos</a>
@@ -119,6 +128,7 @@ export class AppLayoutComponent implements OnInit {
   readonly session = inject(SessionService);
   readonly identity = inject(IdentityApiService);
   readonly adminPermissions = ADMIN_PANEL_PERMISSIONS;
+  readonly creatorPermissions = CREATOR_STUDIO_PERMISSIONS;
 
   ngOnInit(): void {
     if (this.session.isAuthenticated() && !this.identity.permissionsLoaded()) {
