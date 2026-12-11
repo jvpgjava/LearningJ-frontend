@@ -76,13 +76,26 @@ describe('guards de autenticação e admin', () => {
     expect((result as UrlTree).toString()).toBe('/entrar?returnUrl=%2Fadmin%2Facessos');
   });
 
-  it('adminGuard permite acesso com a permissão admin.access', async () => {
+  it('adminGuard permite acesso com role:assign', async () => {
     const resultPromise = TestBed.runInInjectionContext(() =>
       adminGuard(ROUTE, state('/admin/acessos')),
     );
     flushSession(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: ['admin.access'] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: ['role:assign'], scoped: [] });
+    await expect(resultPromise).resolves.toBe(true);
+  });
+
+  it('adminGuard permite acesso com creator:review de escopo', async () => {
+    const resultPromise = TestBed.runInInjectionContext(() =>
+      adminGuard(ROUTE, state('/admin/acessos')),
+    );
+    flushSession(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    http.expectOne('/api/v1/me/permissions').flush({
+      global: [],
+      scoped: [{ scopeType: 'GLOBAL', scopeId: null, permissions: ['creator:review'] }],
+    });
     await expect(resultPromise).resolves.toBe(true);
   });
 
@@ -92,7 +105,7 @@ describe('guards de autenticação e admin', () => {
     );
     flushSession(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: [] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: ['course:create'], scoped: [] });
     const result = await resultPromise;
     expect(result).toBeInstanceOf(UrlTree);
     expect((result as UrlTree).toString()).toBe('/app');

@@ -54,6 +54,7 @@ describe('LoginPageComponent', () => {
     http.expectOne('/bff/session').flush({
       authenticated: true,
       user: { id: 'u1', email: 'a@b.c', displayName: 'A', roles: [] },
+      expiresAt: '2026-12-11T15:00:00Z',
     });
     await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith('/app');

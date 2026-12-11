@@ -21,7 +21,7 @@ export class CsrfService {
     }
     try {
       const response = await firstValueFrom(
-        this.http.get<CsrfResponse>('/bff/csrf').pipe(map((body) => body?.token ?? null)),
+        this.http.get<CsrfResponse>('/bff/csrf').pipe(map((body) => body?.csrfToken ?? null)),
       );
       if (response) {
         this.token.set(response);

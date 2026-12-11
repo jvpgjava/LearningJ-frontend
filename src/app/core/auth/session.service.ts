@@ -4,7 +4,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, firstValueFrom, map, of, tap } from 'rxjs';
 import { CsrfService } from './csrf.service';
-import type { SessionResponse, SessionUser } from './models';
+import type { LogoutResponse, SessionResponse, SessionUser } from './models';
 
 export type SessionStatus = 'unknown' | 'anonymous' | 'authenticated';
 
@@ -22,6 +22,8 @@ export class SessionService {
 
   readonly status = signal<SessionStatus>('unknown');
   readonly user = signal<SessionUser | null>(null);
+  /** Expiração ISO-8601 da sessão devolvida pelo BFF; null quando desconhecida. */
+  readonly expiresAt = signal<string | null>(null);
   /** null = ainda não verificado; false = backend inalcançável na última checagem. */
   readonly backendAvailable = signal<boolean | null>(null);
 
@@ -34,9 +36,10 @@ export class SessionService {
         this.http.get<SessionResponse>('/bff/session').pipe(
           tap((body) => {
             this.backendAvailable.set(true);
-            if (body?.authenticated && body.user) {
+            if (body?.authenticated === true && body.user) {
               this.status.set('authenticated');
               this.user.set(body.user);
+              this.expiresAt.set(body.expiresAt ?? null);
             } else {
               this.markAnonymous();
             }
@@ -73,22 +76,29 @@ export class SessionService {
 
   async logout(): Promise<void> {
     const token = await this.csrf.ensureToken();
+    let logoutUrl: string | null = null;
     try {
-      await firstValueFrom(
-        this.http.post('/bff/logout', null, {
+      const body = await firstValueFrom(
+        this.http.post<LogoutResponse>('/bff/logout', null, {
           headers: token ? { 'X-CSRF-Token': token } : {},
         }),
       );
+      logoutUrl = body?.logoutUrl ?? null;
     } catch {
       // Mesmo sem resposta do BFF, o estado local é limpo; o cookie expira no servidor.
     }
     this.csrf.clear();
     this.markAnonymous();
-    await this.router.navigate(['/']);
+    if (logoutUrl) {
+      this.document.defaultView?.location.assign(logoutUrl);
+      return;
+    }
+    await this.router.navigate(['/entrar']);
   }
 
   markAnonymous(): void {
     this.status.set('anonymous');
     this.user.set(null);
+    this.expiresAt.set(null);
   }
 }

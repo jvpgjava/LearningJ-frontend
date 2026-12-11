@@ -57,7 +57,7 @@ describe('PublicLayoutComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     const logout = http.expectOne('/bff/logout');
     expect(logout.request.headers.get('X-CSRF-Token')).toBe('csrf-123');
-    logout.flush(null);
+    logout.flush({ loggedOut: 'true' });
     await fixture.whenStable();
     expect(session.status()).toBe('anonymous');
     http.verify();

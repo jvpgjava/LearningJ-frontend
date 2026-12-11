@@ -46,7 +46,7 @@ describe('authInterceptor', () => {
   it('busca o token CSRF quando não há um em memória', async () => {
     const pending = firstValueFrom(httpClient.post('/api/v1/me', {}));
     const csrfRequest = http.expectOne('/bff/csrf');
-    csrfRequest.flush({ token: 'csrf-novo' });
+    csrfRequest.flush({ csrfToken: 'csrf-novo' });
     await new Promise((resolve) => setTimeout(resolve, 0));
     const request = http.expectOne('/api/v1/me');
     expect(request.request.headers.get('X-CSRF-Token')).toBe('csrf-novo');

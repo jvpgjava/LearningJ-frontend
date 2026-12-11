@@ -39,8 +39,8 @@ describe('AppLayoutComponent', () => {
     http.verify();
   });
 
-  it('mostra o link de acessos quando há a permissão admin.access', async () => {
-    const { fixture } = await setup(true, ['admin.access']);
+  it('mostra o link de acessos quando há uma permissão real do catálogo', async () => {
+    const { fixture } = await setup(true, ['role:assign']);
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Acessos');
     expect(text).toContain('Meu perfil');
@@ -63,7 +63,7 @@ describe('AppLayoutComponent', () => {
     session.user.set(USER);
     const fixture = TestBed.createComponent(AppLayoutComponent);
     fixture.detectChanges();
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: ['admin.access'] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: ['role:assign'], scoped: [] });
     await fixture.whenStable();
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acessos');
@@ -96,10 +96,10 @@ describe('AppLayoutComponent', () => {
     expect(button).toBeTruthy();
     button.click();
     const csrf = http.expectOne('/bff/csrf');
-    csrf.flush({ token: 'csrf-123' });
+    csrf.flush({ csrfToken: 'csrf-123' });
     await new Promise((resolve) => setTimeout(resolve, 0));
     const logout = http.expectOne('/bff/logout');
-    logout.flush(null);
+    logout.flush({ loggedOut: 'true' });
     await fixture.whenStable();
     expect(session.status()).toBe('anonymous');
   });

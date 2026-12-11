@@ -8,95 +8,140 @@ export interface SessionUser {
 export interface SessionResponse {
   authenticated: boolean;
   user: SessionUser | null;
+  expiresAt: string | null;
 }
 
 export interface CsrfResponse {
-  token: string;
+  csrfToken: string;
 }
 
+export interface LogoutResponse {
+  loggedOut: string;
+  logoutUrl?: string;
+}
+
+/**
+ * Perfil devolvido por GET /api/v1/me. O backend não tem campo `bio`:
+ * PATCH /api/v1/me aceita só {displayName}.
+ */
 export interface Profile {
   id: string;
-  email: string;
+  issuer: string;
+  subject: string;
   displayName: string;
-  bio: string | null;
+  status: string;
+  accessRevision: number;
+  email: string;
   roles: readonly string[];
 }
 
 export interface ProfileUpdate {
   displayName: string;
-  bio: string | null;
+}
+
+export interface ScopedPermissions {
+  scopeType: string;
+  scopeId: string | null;
+  permissions: readonly string[];
 }
 
 export interface PermissionsResponse {
-  permissions: readonly string[];
+  global: readonly string[];
+  scoped: readonly ScopedPermissions[];
 }
 
 export type CreatorRole = 'TEACHER' | 'RESEARCHER' | 'AUTHOR';
 
 export type CreatorApplicationStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVOKED';
 
+export type ScopeType = 'GLOBAL' | 'ORGANIZATION' | 'COURSE' | 'TEAM';
+
 export interface CreatorApplication {
   id: string;
   userId: string;
-  role: CreatorRole;
+  requestedRole: CreatorRole;
   justification: string;
+  scopeType: ScopeType;
+  scopeId: string | null;
   status: CreatorApplicationStatus;
-  createdAt: string;
+  decidedBy: string | null;
   decidedAt: string | null;
-  decisionReason: string | null;
+  createdAt: string;
 }
 
 export interface CreatorApplicationCreate {
-  role: CreatorRole;
+  requestedRole: CreatorRole;
   justification: string;
+  scopeType: ScopeType;
+  scopeId: string | null;
 }
 
+export type CreatorDecision = 'APPROVED' | 'REJECTED';
+
 export interface CreatorApplicationDecision {
-  approved: boolean;
-  reason: string;
+  decision: CreatorDecision;
 }
 
 export interface Role {
-  id: string;
-  name: string;
-  description: string | null;
+  code: string;
+  description: string;
+  rank: number;
+  permissions: readonly string[];
 }
 
 export interface RoleCreate {
-  name: string;
-  description: string | null;
+  code: string;
+  description: string;
+  rank: number;
+  permissions: readonly string[];
+}
+
+export interface RoleUpdate {
+  description: string;
+  rank: number;
+  permissions: readonly string[];
 }
 
 export interface GrantCreate {
-  subjectId: string;
-  roleId: string;
-  scopeType: string;
+  userId: string;
+  roleCode: string;
+  scopeType: ScopeType;
   scopeId: string | null;
+  startsAt: string | null;
   expiresAt: string | null;
 }
 
 export interface Grant {
   id: string;
-  subjectId: string;
-  roleId: string;
+  userId: string;
+  roleCode: string;
   scopeType: string;
   scopeId: string | null;
+  startsAt: string | null;
   expiresAt: string | null;
+  revokedAt: string | null;
 }
 
 export interface Organization {
   id: string;
   name: string;
+  slug: string;
+  status: string;
 }
 
 export interface OrganizationCreate {
   name: string;
+  slug: string;
 }
 
 /**
- * Permissão de UX para o painel de acessos. Guards Angular são apenas UX: a
- * autorização real é do backend em cada requisição. O nome exato das
- * permissões depende do Identity (ID03) e deve ser confirmado quando o
- * backend estiver disponível.
+ * Permissões reais do catálogo do backend que liberam o painel de acessos
+ * (UX apenas; a autorização real é do backend em cada requisição). Não
+ * existe `admin.access` no backend. ADMIN/SUPER_ADMIN têm todas via seed.
  */
-export const ADMIN_ACCESS_PERMISSION = 'admin.access';
+export const ADMIN_PANEL_PERMISSIONS: readonly string[] = [
+  'role:assign',
+  'creator:review',
+  'user:manage',
+  'audit:read',
+];

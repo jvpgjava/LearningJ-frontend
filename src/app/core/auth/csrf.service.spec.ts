@@ -21,7 +21,7 @@ describe('CsrfService', () => {
 
   it('busca o token uma vez e reutiliza da memória', async () => {
     const first = service.ensureToken();
-    http.expectOne('/bff/csrf').flush({ token: 'csrf-123' });
+    http.expectOne('/bff/csrf').flush({ csrfToken: 'csrf-123' });
     await expect(first).resolves.toBe('csrf-123');
     expect(service.token()).toBe('csrf-123');
 
@@ -38,7 +38,7 @@ describe('CsrfService', () => {
 
   it('limpa o token', async () => {
     const pending = service.ensureToken();
-    http.expectOne('/bff/csrf').flush({ token: 'csrf-123' });
+    http.expectOne('/bff/csrf').flush({ csrfToken: 'csrf-123' });
     await pending;
     service.clear();
     expect(service.token()).toBeNull();

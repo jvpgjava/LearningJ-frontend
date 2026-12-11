@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IdentityApiService } from './identity-api.service';
-import { ADMIN_ACCESS_PERMISSION } from './models';
+import { ADMIN_PANEL_PERMISSIONS } from './models';
 import { SessionService } from './session.service';
 import { ToastService } from '../toast/toast.service';
 
@@ -37,7 +37,7 @@ export const adminGuard: CanActivateFn = async () => {
       return router.createUrlTree(['/app']);
     }
   }
-  if (identity.hasPermission(ADMIN_ACCESS_PERMISSION)) {
+  if (identity.hasAnyPermission(...ADMIN_PANEL_PERMISSIONS)) {
     return true;
   }
   toast.error('Você não tem permissão para acessar o painel de acessos.');
