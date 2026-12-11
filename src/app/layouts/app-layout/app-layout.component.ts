@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { IdentityApiService } from '../../core/auth/identity-api.service';
+import { ADMIN_ACCESS_PERMISSION } from '../../core/auth/models';
 import { SessionService } from '../../core/auth/session.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
 
@@ -26,6 +29,11 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
             <li>
               <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
             </li>
+            @if (identity.hasPermission(adminPermission)) {
+              <li>
+                <a routerLink="/admin/acessos" routerLinkActive="active">Acessos</a>
+              </li>
+            }
             <li>
               <a
                 routerLink="/"
@@ -107,8 +115,16 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
     }
   `,
 })
-export class AppLayoutComponent {
+export class AppLayoutComponent implements OnInit {
   readonly session = inject(SessionService);
+  readonly identity = inject(IdentityApiService);
+  readonly adminPermission = ADMIN_ACCESS_PERMISSION;
+
+  ngOnInit(): void {
+    if (this.session.isAuthenticated() && !this.identity.permissionsLoaded()) {
+      void firstValueFrom(this.identity.getMyPermissions()).catch(() => undefined);
+    }
+  }
 
   logout(): void {
     void this.session.logout();
