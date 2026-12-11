@@ -7,6 +7,7 @@ import type {
   CreatorApplicationCreate,
   CreatorRole,
   Profile,
+  ScopeType,
 } from '../../core/auth/models';
 import { problemMessage } from '../../core/http/problem-details';
 import { ToastService } from '../../core/toast/toast.service';
@@ -52,10 +53,6 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
           <dd>{{ profile()?.email }}</dd>
           <dt>Papéis</dt>
           <dd>{{ (profile()?.roles ?? []).join(', ') || 'Estudante' }}</dd>
-          @if (profile()?.bio) {
-            <dt>Sobre mim</dt>
-            <dd>{{ profile()?.bio }}</dd>
-          }
         </dl>
       </section>
 
@@ -77,15 +74,6 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
               [attr.aria-invalid]="nameError() ? true : null"
               autocomplete="name"
             />
-          </app-form-field>
-          <app-form-field controlId="perfil-bio" label="Sobre mim" hint="Opcional.">
-            <textarea
-              id="perfil-bio"
-              class="field-textarea"
-              name="bio"
-              rows="3"
-              [(ngModel)]="bio"
-            ></textarea>
           </app-form-field>
           <p>
             <button type="submit" class="btn btn-primary" [disabled]="savingProfile()">
@@ -136,9 +124,9 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
           <ul>
             @for (application of applications(); track application.id) {
               <li>
-                {{ roleLabel(application.role) }} — {{ statusLabel(application.status) }}
-                @if (application.decisionReason) {
-                  ({{ application.decisionReason }})
+                {{ roleLabel(application.requestedRole) }} — {{ statusLabel(application.status) }}
+                @if (application.scopeType !== 'GLOBAL') {
+                  (escopo {{ application.scopeType }})
                 }
               </li>
             }
@@ -173,6 +161,43 @@ const STATUS_LABELS: Record<CreatorApplication['status'], string> = {
               required
             ></textarea>
           </app-form-field>
+          <app-form-field
+            controlId="pedido-escopo"
+            label="Escopo do pedido"
+            hint="GLOBAL vale para toda a plataforma. Escolha outro escopo só quando o papel for para um curso ou organização específica."
+            [required]="true"
+          >
+            <select
+              id="pedido-escopo"
+              class="field-select"
+              name="scopeType"
+              [(ngModel)]="scopeType"
+            >
+              <option value="GLOBAL">Global (toda a plataforma)</option>
+              <option value="ORGANIZATION">Organização</option>
+              <option value="COURSE">Curso</option>
+              <option value="TEAM">Equipe</option>
+            </select>
+          </app-form-field>
+          @if (scopeType !== 'GLOBAL') {
+            <app-form-field
+              controlId="pedido-escopo-id"
+              label="ID do escopo"
+              hint="ID da organização, do curso ou da equipe."
+              [error]="applicationError()"
+              [required]="true"
+            >
+              <input
+                id="pedido-escopo-id"
+                class="field-input"
+                type="text"
+                name="scopeId"
+                [(ngModel)]="scopeId"
+                [attr.aria-invalid]="applicationError() ? true : null"
+                autocomplete="off"
+              />
+            </app-form-field>
+          }
           <p>
             <button type="submit" class="btn btn-primary" [disabled]="creatingApplication()">
               {{ creatingApplication() ? 'Enviando…' : 'Enviar pedido' }}
@@ -242,9 +267,10 @@ export class ProfilePageComponent implements OnInit {
   readonly applicationError = signal<string | undefined>(undefined);
 
   displayName = '';
-  bio = '';
   requestedRole: CreatorRole = 'TEACHER';
   justification = '';
+  scopeType: ScopeType = 'GLOBAL';
+  scopeId = '';
 
   ngOnInit(): void {
     this.loadProfile();
@@ -267,7 +293,6 @@ export class ProfilePageComponent implements OnInit {
       const profile = await firstValueFrom(this.identity.getMe());
       this.profile.set(profile);
       this.displayName = profile.displayName;
-      this.bio = profile.bio ?? '';
     } catch (error) {
       this.profileError.set(problemMessage(error));
     } finally {
@@ -309,9 +334,7 @@ export class ProfilePageComponent implements OnInit {
     this.nameError.set(undefined);
     this.savingProfile.set(true);
     try {
-      const updated = await firstValueFrom(
-        this.identity.updateMe({ displayName: name, bio: this.bio.trim() || null }),
-      );
+      const updated = await firstValueFrom(this.identity.updateMe({ displayName: name }));
       this.profile.set(updated);
       this.toast.success('Perfil atualizado.');
     } catch (error) {
@@ -328,17 +351,27 @@ export class ProfilePageComponent implements OnInit {
       this.applicationError.set('Informe uma justificativa para o pedido.');
       return;
     }
+    const scopeType = this.scopeType;
+    const scopeId = this.scopeId.trim();
+    if (scopeType !== 'GLOBAL' && !scopeId) {
+      this.applicationError.set('Informe o ID do escopo.');
+      return;
+    }
     this.applicationError.set(undefined);
     this.creatingApplication.set(true);
     try {
       const created = await firstValueFrom(
         this.identity.createApplication({
-          role: this.requestedRole,
+          requestedRole: this.requestedRole,
           justification,
+          scopeType,
+          scopeId: scopeType === 'GLOBAL' ? null : scopeId,
         } satisfies CreatorApplicationCreate),
       );
       this.applications.update((items) => [created, ...items]);
       this.justification = '';
+      this.scopeType = 'GLOBAL';
+      this.scopeId = '';
       this.toast.success('Pedido enviado para análise.');
     } catch (error) {
       this.toast.error(problemMessage(error));

@@ -6,9 +6,12 @@ import { ProfilePageComponent } from './profile.page';
 
 const PROFILE = {
   id: 'user-1',
-  email: 'joao@example.com',
+  issuer: 'http://localhost:18080/realms/learningj',
+  subject: 'subject-1',
   displayName: 'João',
-  bio: 'Estudante.',
+  status: 'ACTIVE',
+  accessRevision: 3,
+  email: 'joao@example.com',
   roles: ['STUDENT'],
 };
 
@@ -32,14 +35,14 @@ describe('ProfilePageComponent', () => {
 
   function flushInitial() {
     http.expectOne('/api/v1/me').flush(PROFILE);
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: ['courses.read'] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: ['courses.read'], scoped: [] });
     http.expectOne('/api/v1/creator-applications').flush([]);
   }
 
-  it('exibe Estudante quando não há papéis e omite bio vazia', async () => {
+  it('exibe Estudante quando não há papéis e não exibe bio', async () => {
     const fixture = await setup();
-    http.expectOne('/api/v1/me').flush({ ...PROFILE, bio: null, roles: [] });
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: [] });
+    http.expectOne('/api/v1/me').flush({ ...PROFILE, roles: [] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: [], scoped: [] });
     http.expectOne('/api/v1/creator-applications').flush([]);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -50,6 +53,7 @@ describe('ProfilePageComponent', () => {
       (element: HTMLElement) => element.textContent,
     );
     expect(terms).not.toContain('Sobre mim');
+    expect(fixture.nativeElement.querySelector('#perfil-bio')).toBeNull();
     expect(text).toContain('Nenhuma permissão especial.');
   });
 
@@ -71,7 +75,7 @@ describe('ProfilePageComponent', () => {
     http
       .expectOne('/api/v1/me')
       .flush({ title: 'Indisponível' }, { status: 503, statusText: 'Service Unavailable' });
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: [] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: [], scoped: [] });
     http.expectOne('/api/v1/creator-applications').flush([]);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -92,7 +96,7 @@ describe('ProfilePageComponent', () => {
   it('mostra erro honesto quando os pedidos falham e tenta de novo', async () => {
     const fixture = await setup();
     http.expectOne('/api/v1/me').flush(PROFILE);
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: [] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: [], scoped: [] });
     http.expectOne('/api/v1/creator-applications').error(new ProgressEvent('error'));
     fixture.detectChanges();
     await fixture.whenStable();
@@ -110,20 +114,22 @@ describe('ProfilePageComponent', () => {
     );
   });
 
-  it('lista pedido decidido com o motivo da decisão', async () => {
+  it('lista pedido decidido sem motivo (o backend não devolve decisionReason)', async () => {
     const fixture = await setup();
     http.expectOne('/api/v1/me').flush(PROFILE);
-    http.expectOne('/api/v1/me/permissions').flush({ permissions: [] });
+    http.expectOne('/api/v1/me/permissions').flush({ global: [], scoped: [] });
     http.expectOne('/api/v1/creator-applications').flush([
       {
         id: 'app-2',
         userId: 'user-1',
-        role: 'AUTHOR',
+        requestedRole: 'AUTHOR',
         justification: 'Escrevo livros.',
+        scopeType: 'GLOBAL',
+        scopeId: null,
         status: 'APPROVED',
-        createdAt: '2026-12-11T00:00:00Z',
+        decidedBy: 'admin-1',
         decidedAt: '2026-12-11T01:00:00Z',
-        decisionReason: 'Documentação verificada.',
+        createdAt: '2026-12-11T00:00:00Z',
       },
     ]);
     fixture.detectChanges();
@@ -132,7 +138,6 @@ describe('ProfilePageComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Autor(a)');
     expect(text).toContain('Aprovado');
-    expect(text).toContain('Documentação verificada.');
   });
 
   it('valida o nome vazio antes de salvar', async () => {
@@ -231,18 +236,22 @@ describe('ProfilePageComponent', () => {
     const request = http.expectOne('/api/v1/creator-applications');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
-      role: 'TEACHER',
+      requestedRole: 'TEACHER',
       justification: 'Dou aulas de programação.',
+      scopeType: 'GLOBAL',
+      scopeId: null,
     });
     request.flush({
       id: 'app-1',
       userId: 'user-1',
-      role: 'TEACHER',
+      requestedRole: 'TEACHER',
       justification: 'Dou aulas de programação.',
+      scopeType: 'GLOBAL',
+      scopeId: null,
       status: 'PENDING',
-      createdAt: '2026-12-11T00:00:00Z',
+      decidedBy: null,
       decidedAt: null,
-      decisionReason: null,
+      createdAt: '2026-12-11T00:00:00Z',
     });
     await fixture.whenStable();
     fixture.detectChanges();
