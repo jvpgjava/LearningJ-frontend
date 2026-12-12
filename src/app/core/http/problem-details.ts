@@ -52,3 +52,33 @@ export function problemMessage(error: unknown): string {
   }
   return 'Ocorreu um erro inesperado.';
 }
+
+const KNOWN_CODE_MESSAGES: Readonly<Record<string, string>> = {
+  quota_exceeded: 'Limite diário de IA excedido. Tente novamente amanhã.',
+  queue_full: 'Fila cheia no momento. Aguarde alguns instantes e tente novamente.',
+  submission_queue_full: 'Fila de submissões cheia. Aguarde e tente novamente.',
+  idempotency_conflict:
+    'Esta chave de idempotência já foi usada com outro pedido. Recarregue e tente de novo.',
+  invalid_job_state: 'O job não está em um estado que permite esta ação. Atualize a lista.',
+  invalid_challenge_state:
+    'O desafio não está em um estado que permite esta ação. Atualize a página.',
+  education_import_unavailable:
+    'Importação indisponível: o serviço de educação não respondeu. Nada foi publicado.',
+  challenge_execution_disabled:
+    'Execução de código desativada: o runner ainda não foi validado (gate R04). Nada foi executado.',
+  challenge_validation_required: 'Publicação exige validação aprovada da versão atual no runner.',
+  invalid_generation_output: 'A geração produziu saída fora do formato esperado e falhou.',
+  provider_unavailable: 'Provedor de IA indisponível no momento. Tente novamente depois.',
+};
+
+/** Mensagem honesta por `code` conhecido; senão o Problem Details genérico. */
+export function friendlyProblemMessage(error: unknown): string {
+  const code = problemCode(error);
+  if (code && KNOWN_CODE_MESSAGES[code]) {
+    return KNOWN_CODE_MESSAGES[code];
+  }
+  if (error instanceof HttpErrorResponse && error.status === 404) {
+    return 'Recurso não encontrado. Se a rota acabou de ser lançada, ela pode ainda não estar publicada no gateway.';
+  }
+  return problemMessage(error);
+}

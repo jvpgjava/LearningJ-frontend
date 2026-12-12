@@ -7,7 +7,13 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import { adminGuard, aiPolicyGuard, authGuard } from './auth.guard';
+import {
+  adminGuard,
+  aiGenerateGuard,
+  aiPolicyGuard,
+  authGuard,
+  challengeManageGuard,
+} from './auth.guard';
 import { authInterceptor } from './auth.interceptor';
 
 const USER = {
@@ -119,5 +125,27 @@ describe('guards de autenticação e admin', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     http.expectOne('/api/v1/me/permissions').flush({ global: ['ai:manage'], scoped: [] });
     await expect(allowedPromise).resolves.toBe(true);
+  });
+
+  it('aiGenerateGuard exige ai:generate (F05)', async () => {
+    const resultPromise = TestBed.runInInjectionContext(() =>
+      aiGenerateGuard(ROUTE, state('/creator/ia')),
+    );
+    flushSession(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    http.expectOne('/api/v1/me/permissions').flush({ global: ['ai:generate'], scoped: [] });
+    await expect(resultPromise).resolves.toBe(true);
+  });
+
+  it('challengeManageGuard bloqueia sem challenge:manage (F05)', async () => {
+    const resultPromise = TestBed.runInInjectionContext(() =>
+      challengeManageGuard(ROUTE, state('/creator/desafios')),
+    );
+    flushSession(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    http.expectOne('/api/v1/me/permissions').flush({ global: ['ai:generate'], scoped: [] });
+    const result = await resultPromise;
+    expect(result).toBeInstanceOf(UrlTree);
+    expect((result as UrlTree).toString()).toBe('/app');
   });
 });

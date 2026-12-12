@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { problemMessage } from './problem-details';
+import { friendlyProblemMessage, problemCode, problemMessage } from './problem-details';
 
 describe('problemMessage', () => {
   it('informa indisponibilidade em erro de rede', () => {
@@ -30,5 +30,19 @@ describe('problemMessage', () => {
 
   it('traduz erro genérico sem vazar detalhes internos', () => {
     expect(problemMessage(new Error('boom'))).toBe('Ocorreu um erro inesperado.');
+  });
+  it('friendlyProblemMessage traduz codes conhecidos da F05', () => {
+    const disabled = new HttpErrorResponse({
+      status: 503,
+      error: { title: 'Disabled', status: 503, code: 'challenge_execution_disabled' },
+    });
+    expect(problemCode(disabled)).toBe('challenge_execution_disabled');
+    expect(friendlyProblemMessage(disabled)).toContain('gate R04');
+    const quota = new HttpErrorResponse({
+      status: 429,
+      error: { title: 'Quota', status: 429, code: 'quota_exceeded' },
+    });
+    expect(friendlyProblemMessage(quota)).toContain('Limite diário de IA');
+    expect(friendlyProblemMessage(new HttpErrorResponse({ status: 404 }))).toContain('gateway');
   });
 });

@@ -148,3 +148,9 @@ export const ADMIN_PANEL_PERMISSIONS: readonly string[] = [
 
 /** Permissão real do catálogo que libera as políticas de IA (F04). */
 export const AI_MANAGE_PERMISSION = 'ai:manage';
+
+/** Permissão real que libera geração/revisão IA e revisão de código (F05). */
+export const AI_GENERATE_PERMISSION = 'ai:generate';
+
+/** Permissão real que libera a gestão de desafios (F05). */
+export const CHALLENGE_MANAGE_PERMISSION = 'challenge:manage';
