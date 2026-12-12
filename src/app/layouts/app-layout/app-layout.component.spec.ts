@@ -32,6 +32,10 @@ describe('AppLayoutComponent', () => {
     }
     const fixture = TestBed.createComponent(AppLayoutComponent);
     fixture.detectChanges();
+    for (const req of http.match('/api/v1/me/notifications/unread-count')) {
+      req.flush({ unreadCount: 2 });
+    }
+    fixture.detectChanges();
     return { fixture, session, identity };
   }
 
@@ -44,6 +48,7 @@ describe('AppLayoutComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Acessos');
     expect(text).toContain('Meu perfil');
+    expect(fixture.nativeElement.querySelector('.unread-badge')?.textContent).toContain('2');
   });
 
   it('não mostra o link de acessos sem a permissão', async () => {
@@ -63,6 +68,7 @@ describe('AppLayoutComponent', () => {
     session.user.set(USER);
     const fixture = TestBed.createComponent(AppLayoutComponent);
     fixture.detectChanges();
+    http.expectOne('/api/v1/me/notifications/unread-count').flush({ unreadCount: 0 });
     http.expectOne('/api/v1/me/permissions').flush({ global: ['role:assign'], scoped: [] });
     await fixture.whenStable();
     fixture.detectChanges();
@@ -80,6 +86,7 @@ describe('AppLayoutComponent', () => {
     session.user.set(USER);
     const fixture = TestBed.createComponent(AppLayoutComponent);
     fixture.detectChanges();
+    http.expectOne('/api/v1/me/notifications/unread-count').flush({ unreadCount: 0 });
     http.expectOne('/api/v1/me/permissions').error(new ProgressEvent('error'));
     await fixture.whenStable();
     fixture.detectChanges();

@@ -20,6 +20,10 @@ describe('App', () => {
     expect(compiled.querySelector('h1')?.textContent).toContain('Aprenda de graça');
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/bff/session').flush({ authenticated: false, user: null });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    http
+      .expectOne((req) => req.url.startsWith('/api/v1/themes/active'))
+      .error(new ProgressEvent('error'));
     http.verify();
   });
 });
