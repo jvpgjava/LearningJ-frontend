@@ -102,6 +102,24 @@ describe('StudyPageComponent', () => {
   }
 
   afterEach(() => {
+    for (const pending of http.match((request) => request.url.startsWith('/api/v1/ai/'))) {
+      pending.flush(
+        pending.request.url.includes('/usage')
+          ? {
+              periodStart: '2026-12-11T00:00:00Z',
+              periodEnd: '2026-12-12T00:00:00Z',
+              requestsUsed: 0,
+              requestBudget: 50,
+              tokensUsed: 0,
+              tokenBudget: 10000,
+              estimatedCostMicros: 0,
+              provider: 'offline-extractive',
+              model: 'none',
+              fallback: true,
+            }
+          : [],
+      );
+    }
     http.verify();
   });
 

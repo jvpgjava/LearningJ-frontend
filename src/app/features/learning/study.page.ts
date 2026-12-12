@@ -15,12 +15,13 @@ import type {
   Note,
 } from '../education/data-access/education.models';
 import { LearningApiService } from '../education/data-access/learning-api.service';
+import { TutorComponent } from '../ai/tutor.component';
 
 type LessonWithModule = { moduleTitle: string; lesson: CourseLesson };
 
 @Component({
   selector: 'app-study-page',
-  imports: [FormsModule, RouterLink, SkeletonComponent],
+  imports: [FormsModule, RouterLink, SkeletonComponent, TutorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading()) {
@@ -106,6 +107,15 @@ type LessonWithModule = { moduleTitle: string; lesson: CourseLesson };
             </a>
           }
         </nav>
+
+        @defer (on idle) {
+          <app-tutor [courseId]="course()!.id" [lessonId]="current()!.lesson.id" />
+        } @placeholder {
+          <section aria-labelledby="titulo-tutor-placeholder">
+            <h2 id="titulo-tutor-placeholder">Tutor do curso</h2>
+            <p>Carregando o tutor contextual desta aula…</p>
+          </section>
+        }
 
         <section aria-labelledby="titulo-favorito">
           <h2 id="titulo-favorito">Favorito</h2>
