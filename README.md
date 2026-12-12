@@ -29,12 +29,14 @@ que o aluno descobre o que estudar, o criador publica o que sabe e a administra�
 cuida de quem pode fazer o quê — tudo sobre os contratos reais do backend, sem dado
 mockado fingindo ser sucesso.
 
-Até a fase **W07** (concluída em 12/12/2026, junto da F05 do backend), a web já entrega
+Até a fase **W08** (concluída em 12/12/2026, junto da F06 do backend), a web já entrega
 catálogo público, estudo com progresso e notas, avaliações com timer do servidor,
 trilhas com projetos, certificados com verificação pública, Creator Studio completo,
 painel de administração de acessos, o tutor contextual de IA com streaming, fontes
 citadas e quotas, a autoria com IA (geração com revisão humana e importação como
-rascunho) e a Code Arena de desafios de programação. A execução de código segue
+rascunho), a Code Arena de desafios de programação e a camada social: feed por
+cursor, perfis públicos, blog com revisão editorial, grupos de estudo com fórum
+e moderação humana (`/app/comunidade`, `/artigos`, `/app/grupos`, `/admin/moderacao`). A execução de código segue
 desativada até o runner isolado passar no gate R04 — a UI mostra isso honestamente
 e desabilita submissões enquanto a flag estiver desligada. A especificação detalhada do componente, com
 checklists por fase e status comprovado, está em
@@ -92,7 +94,7 @@ ficam em [apps/web/README.md](apps/web/README.md).
 Componentes standalone com TypeScript estrito, Signals para estado de interface e
 RxJS para fluxos assíncronos. As rotas mais pesadas (avaliações, trilhas, certificados)
 são lazy-loaded com `loadComponent`, o que mantém o bundle inicial dentro do budget
-(461,73 kB; 112,01 kB transferidos na medição de W07).
+(468,47 kB; 113,25 kB transferidos na medição de W08).
 
 ### Sessão BFF: nenhum token no JavaScript
 
@@ -132,10 +134,10 @@ contraste WCAG 2.2 AA verificado em todos os pares de cores dos tokens.
 ### Testes
 
 Vitest 5 para unitários com cobertura (meta 85% linhas/statements/funções, 80%
-branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição de W07:
-**375 testes unitários** passando, cobertura de linhas de 93,84% e **87 testes E2E**
-passando (1 ignorado por design, pois o menu móvel só existe no viewport móvel), além
-de lint limpo.
+branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição de W08:
+**398 testes unitários** passando, cobertura de linhas de 80,55% (abaixo da meta de
+85%, registrada em `apps/web/README.md`) e **99 testes E2E** passando (1 ignorado por
+design, pois o menu móvel só existe no viewport móvel), além de lint limpo.
 
 ## Perfis de Acesso
 
@@ -161,7 +163,8 @@ feita pelo backend (Identity) e pode ser revogada a qualquer momento no painel a
 | W05 | Avaliações, trilhas, projetos e certificados | ✅ Concluída em 11/12/2026 |
 | W06 | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA) | ✅ Concluída em 12/12/2026 |
 | W07 | Code Arena + autoria com IA (geração/revisão/importação, desafios, dicas, gestão) | ✅ Concluída em 12/12/2026 — execução desativada até o gate R04; Monaco adiado (editor acessível) |
-| W08–W10 | Social/blog, temas/notificações, qualidade e release | 📋 Planejadas na especificação |
+| W08 | Social/blog: feed, perfis, artigos com revisão editorial, grupos/fórum, moderação | ✅ Concluída em 12/12/2026 — sem SSR (SEO no cliente), LaTeX como texto seguro, sem imagens em post nem mensagens privadas (não existem no backend) |
+| W09–W10 | Temas/notificações, qualidade e release | 📋 Planejadas na especificação |
 
 Pendências conhecidas, registradas com honestidade: as rotas do gateway da F05
 (`creator/challenges`, `creator/ai-drafts`, `ai/generations`, `ai/code-arena`)

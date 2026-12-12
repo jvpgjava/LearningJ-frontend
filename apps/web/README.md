@@ -41,7 +41,7 @@ Organizar cada feature em pages/components/data-access/models; evitar serviço g
 - [x] **W06 — Tutor contextual (parte suportada pela F04):** chat contextual do curso/aula (embutido no estudo e em `/app/tutor/:courseId`), streaming SSE com botão parar, fontes citadas com material/revisão/locator e estado revogado (sem URL inventada: o contrato não traz URL de fonte), histórico com cursor, quota do dia, index-status e reindex no editor do criador, políticas de IA em `/admin/ia` (`ai:manage`), fallback extrativo offline rotulado. Aceite: stream cancelado libera recursos, conteúdo do modelo como texto (sem HTML), 429/503 tratados. Concluída em 12/12/2026 — ver "Status comprovado — W06" ao final deste README.
 - [x] **Geração de autoria (A05/F05):** UI em `/creator/ia` (`ai:generate`) — criar job por tipo (questões, aula, flashcards, resumo, plano de estudo, desafio), polling limitado, revisão humana (aprovar/rejeitar), importação como rascunho, cancelamento, fallback offline rotulado e gabarito só ao dono na revisão. Nunca publica automaticamente. Concluída em 12/12/2026 junto da W07 — ver "Status comprovado — W07".
 - [x] **W07 — Code Arena:** catálogo/detalhe em `/app/desafios`, enunciado/exemplos/testes públicos/limites, dicas progressivas e dica/revisão de IA, histórico de submissões, gestão em `/creator/desafios` (`challenge:manage`) com ai-drafts. Editor: textarea acessível (Tab, contador de bytes) — Monaco adiado por peso da dependência/budget, decisão registrada no componente; nenhum caso oculto no JS e nenhum código executado no cliente. Aceite: com `executionEnabled=false` submeter fica desabilitado com explicação e validar/publicar exibem 503/409 honestos. Concluída em 12/12/2026 — ver "Status comprovado — W07".
-- [ ] **W08 — Social/blog:** feed cursor, seguir, comentar, reação, bloquear, denúncias, grupos/fórum, artigos Markdown/LaTeX, revisão, SEO/SSR público; mensagens só conforme política de segurança. Aceite: XSS persistido/refletido testado, conteúdo privado não cacheado/SSR público.
+- [x] **W08 — Social/blog:** feed por cursor em `/app/comunidade` (criar/editar/remover post texto/código, compartilhar curso/certificado com opt-in, comentários, reações, salvar), perfil público `/usuarios/:userId` (seguir/bloquear/silenciar, editar meu perfil), blog público `/artigos` + `/artigos/:slug` com SEO do DTO, editor em `/creator/artigos` (coautoria, revisão editorial, agendamento UTC), fila `/admin/revisao-editorial` e moderação `/admin/moderacao` (`content:moderate`), grupos/fórum `/app/grupos` + `/app/topicos/:id` (solução aceita, busca, privado 404), denúncias e recurso em `/app/moderacao`. Markdown/LaTeX renderizados sem `innerHTML` (parser próprio para tokens Angular; XSS persistido/refletido testado). Sem SSR nesta aplicação — SEO aplicado no cliente e conteúdo privado nunca passa pela rota pública. Imagens em post e mensagens privadas não existem no backend e não foram inventadas. Concluída em 12/12/2026 — ver "Status comprovado — W08".
 - [ ] **W09 — Temas e notificações:** editor admin de tokens tipados com preview, JSON import/export, agendamento, rollback, preferências, gamificação e notificações. Aceite: tokens inválidos/fonte/URL não autorizada rejeitados, tema ativo via contrato comum, respeitar contraste e reduced motion.
 - [ ] **W10 — Qualidade e release:** performance, budgets, bundle analyzer, acessibilidade axe/Playwright, E2E jornadas aluno/criador/admin, SCA/secret scan, cache público e SSR quando habilitado; pipeline Jenkins. Aceite: metas do README raiz, build produção e testes reais.
 
@@ -161,3 +161,51 @@ mockar sucesso. Validação viva segue pendente na máquina do João.
   pré-existente apenas no `README.md` da raiz.
 - Pendências: publicar rotas do gateway da F05; Monaco lazy-loaded;
   validação viva E2E; execução real depende do gate R04 do runner.
+
+## Status comprovado — W08 (12/12/2026)
+
+Contratos conferidos contra o `openapi.yaml` e os DTOs Java do
+community-service (47 paths C02–C05). Divergências OpenAPI × Java
+encontradas e seguidas pelo Java real: `GET /creator/articles`,
+`GET /creator/articles/review-queue` e `GET /groups` retornam lista (não
+página por cursor); `DELETE /groups/{id}/membership` e
+`DELETE /posts/{id}/save` retornam 204 sem corpo. Públicos sem auth:
+`GET /articles`, `/articles/{slug}`, `/users/{id}/profile`.
+
+- Social: feed cronológico por cursor opaco com merge sem repetição,
+  post texto/código com visibilidade e compartilhamento opt-in,
+  comentários por cursor, reações idempotentes, salvar/salvos,
+  seguir/bloquear/silenciar idempotentes, perfil público mínimo sem
+  e-mail e edição do próprio perfil.
+- Blog: lista pública por tag/cursor, leitura por slug com
+  title/meta/OG do campo `seo` do DTO, editor Markdown com prévia
+  segura, coautoria/editor, submit-review, publicação só após APPROVED,
+  agendamento UTC (SCHEDULED já visível é tratado), DOI/BibTeX como
+  texto, revisões e histórico de revisão; fila editorial só com
+  `content:moderate`.
+- Grupos/fórum: lista/busca/criar, detalhe com membros, entrar/sair,
+  editar (dono), tópicos por cursor, respostas, solução aceita,
+  fechar, editar/remover; grupo privado 404 tratado sem vazar.
+- Moderação: denunciar post/comentário/artigo/tópico/resposta, minhas
+  denúncias, ações contra meu conteúdo com recurso do autor, painel
+  com fila de casos anonimizados, ação proporcional com motivo e
+  decisão de recursos (OVERTURNED restaura) — só `content:moderate`.
+- Segurança: nenhum `innerHTML`/`bypassSecurityTrustHtml`; Markdown e
+  LaTeX viram tokens renderizados por interpolação (script/onerror/
+  iframe/javascript: viram texto inerte; imagens não são carregadas).
+  Sem SSR: SEO é aplicado no cliente; conteúdo privado não é exposto
+  em rota pública nem cacheado pela UI.
+- `npm run build:prod` — OK; bundle inicial 468,47 kB (113,25 kB
+  transferidos), dentro dos budgets; páginas W08 são lazy.
+- `npm test` — 398 testes, 398 passaram (61 arquivos).
+  `npm run test:coverage` — linhas 80,55%, statements 78,53%, funções
+  65,38%, branches 68,69% (meta 85/85/85/80; abaixo da meta nesta fase,
+  registrado — as páginas novas têm muitos ramos de UI ainda sem spec).
+- `npm run e2e` — 99 passaram, 1 ignorado por design. Inclui feed com
+  XSS neutralizado, blog público com SEO/LaTeX, grupo privado 404 e
+  moderação com/sem `content:moderate` (desktop e mobile).
+- `npm run lint` — sem erros. `npm run format:check` — divergência
+  pré-existente apenas no `README.md` da raiz.
+- Pendências: SSR/hydration do blog público (não há infraestrutura);
+  renderização tipográfica de LaTeX (hoje texto seguro em `<code>`);
+  validação viva E2E contra gateway/Keycloak/PostgreSQL/Redis reais.
