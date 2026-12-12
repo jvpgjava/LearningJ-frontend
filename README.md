@@ -29,12 +29,14 @@ que o aluno descobre o que estudar, o criador publica o que sabe e a administra�
 cuida de quem pode fazer o quê — tudo sobre os contratos reais do backend, sem dado
 mockado fingindo ser sucesso.
 
-Até a fase **W06** (concluída em 12/12/2026, junto da F04 do backend), a web já entrega
+Até a fase **W07** (concluída em 12/12/2026, junto da F05 do backend), a web já entrega
 catálogo público, estudo com progresso e notas, avaliações com timer do servidor,
 trilhas com projetos, certificados com verificação pública, Creator Studio completo,
-painel de administração de acessos e o tutor contextual de IA com streaming, fontes
-citadas e quotas. A geração de autoria (questões/flashcards/rascunhos) depende da
-fase A05/F05 do backend e ainda não existe. A especificação detalhada do componente, com
+painel de administração de acessos, o tutor contextual de IA com streaming, fontes
+citadas e quotas, a autoria com IA (geração com revisão humana e importação como
+rascunho) e a Code Arena de desafios de programação. A execução de código segue
+desativada até o runner isolado passar no gate R04 — a UI mostra isso honestamente
+e desabilita submissões enquanto a flag estiver desligada. A especificação detalhada do componente, com
 checklists por fase e status comprovado, está em
 [apps/web/README.md](apps/web/README.md).
 
@@ -82,13 +84,15 @@ ficam em [apps/web/README.md](apps/web/README.md).
 | Creator Studio | `/creator`, `/creator/cursos/:id` | Autoria com autosave e versão otimista, materiais com upload assinado e quarentena, questões/quizzes, correção docente, trilhas, revisão e publicação. |
 | Administração de acessos | `/admin/acessos` | Papéis, concessões e revogação, organizações e decisão sobre pedidos de criador. |
 | Tutor e IA | `/app/tutor/:courseId`, `/admin/ia` | Chat contextual do curso/aula com streaming SSE e botão parar, fontes citadas (com estado revogado), histórico por cursor, quota do dia, index-status/reindex de materiais no Creator Studio e políticas de quota (`ai:manage`). |
+| Autoria com IA | `/creator/ia` | Geração estruturada (questões, aula, flashcards, resumo, plano, desafio) com revisão humana e importação como rascunho (`ai:generate`); fallback offline rotulado, gabarito só ao dono, nada publicado automaticamente. |
+| Code Arena | `/app/desafios`, `/creator/desafios` | Desafios publicados com exemplos/testes públicos, editor acessível, dicas progressivas e de IA, histórico de submissões; gestão com testes ocultos/solução só para `challenge:manage`. Execução desativada (gate R04) desabilita submissão com explicação. |
 
 ### Angular standalone, Signals e rotas lazy
 
 Componentes standalone com TypeScript estrito, Signals para estado de interface e
 RxJS para fluxos assíncronos. As rotas mais pesadas (avaliações, trilhas, certificados)
 são lazy-loaded com `loadComponent`, o que mantém o bundle inicial dentro do budget
-(457,49 kB; 110,99 kB transferidos na medição de W06).
+(461,73 kB; 112,01 kB transferidos na medição de W07).
 
 ### Sessão BFF: nenhum token no JavaScript
 
@@ -128,8 +132,8 @@ contraste WCAG 2.2 AA verificado em todos os pares de cores dos tokens.
 ### Testes
 
 Vitest 5 para unitários com cobertura (meta 85% linhas/statements/funções, 80%
-branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição de W06:
-**349 testes unitários** passando, cobertura de linhas de 95,49% e **75 testes E2E**
+branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição de W07:
+**375 testes unitários** passando, cobertura de linhas de 93,84% e **87 testes E2E**
 passando (1 ignorado por design, pois o menu móvel só existe no viewport móvel), além
 de lint limpo.
 
@@ -155,12 +159,15 @@ feita pelo backend (Identity) e pode ser revogada a qualquer momento no painel a
 | W03 | Catálogo público e Creator Studio | ✅ Concluída em 11/12/2026 |
 | W04 | Aprendizagem: matrícula, progresso, notas, favoritos | ✅ Concluída em 11/12/2026 |
 | W05 | Avaliações, trilhas, projetos e certificados | ✅ Concluída em 11/12/2026 |
-| W06 | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA) | ✅ Concluída em 12/12/2026 — geração de autoria pendente de A05/F05 |
-| W07–W10 | Code Arena, social/blog, temas/notificações, qualidade e release | 📋 Planejadas na especificação |
+| W06 | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA) | ✅ Concluída em 12/12/2026 |
+| W07 | Code Arena + autoria com IA (geração/revisão/importação, desafios, dicas, gestão) | ✅ Concluída em 12/12/2026 — execução desativada até o gate R04; Monaco adiado (editor acessível) |
+| W08–W10 | Social/blog, temas/notificações, qualidade e release | 📋 Planejadas na especificação |
 
-Pendências conhecidas, registradas com honestidade: a geração de autoria por IA
-(questões/flashcards/rascunhos com revisão humana) aguarda a fase A05/F05 do backend
-— não há UI simulada para ela. O backend ainda não tem
+Pendências conhecidas, registradas com honestidade: as rotas do gateway da F05
+(`creator/challenges`, `creator/ai-drafts`, `ai/generations`, `ai/code-arena`)
+aguardavam publicação — até lá podem responder 404 em runtime real, e a UI exibe
+isso sem simular sucesso. O editor da arena é um textarea acessível, não Monaco
+(adiado pelo peso da dependência). O backend ainda não tem
 `GET /creator/paths` (a página do criador lista trilhas publicadas e as criadas na
 sessão) nem lista de quizzes publicados de um curso para o aluno (a avaliação abre
 pelo link direto do quiz). E o ponto mais importante: a **validação viva de ponta a

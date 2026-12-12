@@ -39,8 +39,8 @@ Organizar cada feature em pages/components/data-access/models; evitar serviço g
 - [x] **W04 — Aprendizagem:** `/app`, `/app/meus-cursos`, `/app/estudar/:curso/:aula`, matrícula, progresso idempotente, navegação entre aulas, notas, favoritos e retomar. Aceite: estado persistido, download autorizado, idempotência e layout mobile. Concluída em 11/12/2026 — ver "Status comprovado — W03–W04" ao final deste README.
 - [x] **W05 — Avaliações e trilhas:** editor de questões/quiz, tentativa com timer sincronizado com servidor, feedback conforme política, correção docente, trilhas, projetos, certificados e validação pública. Aceite: gabarito não presente no cliente antes da hora; tentativas e estados de erro testados.
 - [x] **W06 — Tutor contextual (parte suportada pela F04):** chat contextual do curso/aula (embutido no estudo e em `/app/tutor/:courseId`), streaming SSE com botão parar, fontes citadas com material/revisão/locator e estado revogado (sem URL inventada: o contrato não traz URL de fonte), histórico com cursor, quota do dia, index-status e reindex no editor do criador, políticas de IA em `/admin/ia` (`ai:manage`), fallback extrativo offline rotulado. Aceite: stream cancelado libera recursos, conteúdo do modelo como texto (sem HTML), 429/503 tratados. Concluída em 12/12/2026 — ver "Status comprovado — W06" ao final deste README.
-- [ ] **Geração de autoria (A05/F05):** geração de questões/flashcards/rascunhos com revisão humana — sem endpoints no backend F04; nenhuma UI simulada foi criada.
-- [ ] **W07 — Code Arena:** Monaco lazy-loaded, acessibilidade e fallback mobile, editor, linguagens, exemplos, testes públicos, histórico, submissões async e dicas IA; não incluir casos ocultos no JS. Aceite: feature flag desativada sem runner validado; UI não executa código não confiável no host/backend; resultados corretos e falhas exibidos.
+- [x] **Geração de autoria (A05/F05):** UI em `/creator/ia` (`ai:generate`) — criar job por tipo (questões, aula, flashcards, resumo, plano de estudo, desafio), polling limitado, revisão humana (aprovar/rejeitar), importação como rascunho, cancelamento, fallback offline rotulado e gabarito só ao dono na revisão. Nunca publica automaticamente. Concluída em 12/12/2026 junto da W07 — ver "Status comprovado — W07".
+- [x] **W07 — Code Arena:** catálogo/detalhe em `/app/desafios`, enunciado/exemplos/testes públicos/limites, dicas progressivas e dica/revisão de IA, histórico de submissões, gestão em `/creator/desafios` (`challenge:manage`) com ai-drafts. Editor: textarea acessível (Tab, contador de bytes) — Monaco adiado por peso da dependência/budget, decisão registrada no componente; nenhum caso oculto no JS e nenhum código executado no cliente. Aceite: com `executionEnabled=false` submeter fica desabilitado com explicação e validar/publicar exibem 503/409 honestos. Concluída em 12/12/2026 — ver "Status comprovado — W07".
 - [ ] **W08 — Social/blog:** feed cursor, seguir, comentar, reação, bloquear, denúncias, grupos/fórum, artigos Markdown/LaTeX, revisão, SEO/SSR público; mensagens só conforme política de segurança. Aceite: XSS persistido/refletido testado, conteúdo privado não cacheado/SSR público.
 - [ ] **W09 — Temas e notificações:** editor admin de tokens tipados com preview, JSON import/export, agendamento, rollback, preferências, gamificação e notificações. Aceite: tokens inválidos/fonte/URL não autorizada rejeitados, tema ativo via contrato comum, respeitar contraste e reduced motion.
 - [ ] **W10 — Qualidade e release:** performance, budgets, bundle analyzer, acessibilidade axe/Playwright, E2E jornadas aluno/criador/admin, SCA/secret scan, cache público e SSR quando habilitado; pipeline Jenkins. Aceite: metas do README raiz, build produção e testes reais.
@@ -115,3 +115,49 @@ Backend F04 publicado (knowledge K02–K05, ai A02–A04, gateway); contratos co
 - `npm run e2e` — 75 passaram, 1 ignorado por design. Inclui tutor com quota/fallback/fonte, 429, políticas de IA com e sem `ai:manage`.
 - `npm run lint` — sem erros. `npm run format:check` — divergência pré-existente apenas no `README.md` da raiz (não tocado nesta fase além do status).
 - Pendências: geração de autoria (A05/F05, sem endpoints); validação viva E2E contra gateway/Keycloak/PostgreSQL/Redis reais.
+
+## Status comprovado — W07 + autoria IA (12/12/2026)
+
+Contratos conferidos item a item contra os `openapi.yaml` do ai-service
+(generations/code-arena) e do education-service (challenges/submissions/
+ai-drafts). Atenção: as rotas do gateway para `creator/challenges`,
+`creator/ai-drafts`, `ai/generations` e `ai/code-arena` foram implementadas
+no backend, mas o push do gateway estava pendente de aprovação — em runtime
+real podem responder 404 até publicar; a UI exibe essa indisponibilidade sem
+mockar sucesso. Validação viva segue pendente na máquina do João.
+
+- Autoria IA (`/creator/ia`, guard `ai:generate`): jobs QUIZ/LESSON_DRAFT/
+  FLASHCARDS/SUMMARY/STUDY_PLAN/CHALLENGE com `Idempotency-Key`, polling
+  limitado (20 × 3s), revisão humana, importação como rascunho, cancelamento;
+  provider/model/fallback exibidos, conteúdo do modelo como texto, gabarito
+  só no detalhe do dono; erros 403/409 (`idempotency_conflict`,
+  `invalid_job_state`)/429 `quota_exceeded`/503 (`queue_full`,
+  `education_import_unavailable`) tratados por `code`.
+- Code Arena aluno (`/app/desafios`, `/app/desafios/:challengeId`): só
+  desafios PUBLISHED, DTO sem testes ocultos/solução, exemplos e testes
+  públicos, limites, editor acessível com starter Java, dicas progressivas
+  por nível, dica de IA (níveis 1–3) e revisão de código com IA (só com
+  `ai:generate`), histórico com veredito/resultados públicos e contagem de
+  ocultos. Com `executionEnabled=false` (gate R04) o botão de submeter fica
+  desabilitado com explicação; submissão (quando habilitada) é 202 async com
+  `Idempotency-Key` e polling limitado. Nenhum código roda no cliente.
+- Gestão (`/creator/desafios`, guard `challenge:manage`): criar/editar
+  (nova versão invalida validação), enviar para revisão, revisar,
+  validar/publicar exibindo 503 `challenge_execution_disabled` e 409
+  `challenge_validation_required` honestos; lista de ai-drafts importados.
+  Testes ocultos e solução de referência só aparecem nesta tela.
+- Editor: Monaco não entrou nesta fase (dependência pesada, fora das
+  instaladas, risco ao budget) — textarea monoespaçado acessível com a mesma
+  interface, pronto para troca futura. Não é Monaco e não é apresentado como tal.
+- `npm run build:prod` — OK; bundle inicial 461,73 kB (112,01 kB
+  transferidos), dentro dos budgets; páginas novas são lazy.
+- `npm test` — 375 testes, 375 passaram (58 arquivos).
+  `npm run test:coverage` — linhas 93,84%, statements 92,79%, funções
+  80,37%, branches 77,21% (meta 85/85/85/80; funções/branches abaixo).
+- `npm run e2e` — 87 passaram, 1 ignorado por design. Inclui arena com flag
+  desativada, catálogo vazio (gate R04), autoria com fallback/gabarito/
+  aprovação, guards `ai:generate` e 503 na gestão.
+- `npm run lint` — sem erros. `npm run format:check` — divergência
+  pré-existente apenas no `README.md` da raiz.
+- Pendências: publicar rotas do gateway da F05; Monaco lazy-loaded;
+  validação viva E2E; execução real depende do gate R04 do runner.
