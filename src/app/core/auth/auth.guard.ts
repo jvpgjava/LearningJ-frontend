@@ -7,6 +7,7 @@ import {
   AI_GENERATE_PERMISSION,
   AI_MANAGE_PERMISSION,
   CHALLENGE_MANAGE_PERMISSION,
+  CONTENT_MODERATE_PERMISSION,
 } from './models';
 import { SessionService } from './session.service';
 import { ToastService } from '../toast/toast.service';
@@ -111,4 +112,10 @@ export const aiGenerateGuard: CanActivateFn = permissionGuard(
 export const challengeManageGuard: CanActivateFn = permissionGuard(
   CHALLENGE_MANAGE_PERMISSION,
   'Você não tem permissão para gerenciar desafios.',
+);
+
+/** Moderação/revisão editorial (F06): exige content:moderate; backend nega 403 sem ela. */
+export const moderationGuard: CanActivateFn = permissionGuard(
+  CONTENT_MODERATE_PERMISSION,
+  'Você não tem permissão para moderar conteúdo.',
 );

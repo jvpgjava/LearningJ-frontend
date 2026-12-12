@@ -7,6 +7,7 @@ import {
   AI_GENERATE_PERMISSION,
   AI_MANAGE_PERMISSION,
   CHALLENGE_MANAGE_PERMISSION,
+  CONTENT_MODERATE_PERMISSION,
 } from '../../core/auth/models';
 import { CREATOR_STUDIO_PERMISSIONS } from '../../core/auth/creator.guard';
 import { SessionService } from '../../core/auth/session.service';
@@ -45,6 +46,18 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               <a routerLink="/app/certificados" routerLinkActive="active">Certificados</a>
             </li>
             <li>
+              <a routerLink="/app/comunidade" routerLinkActive="active">Comunidade</a>
+            </li>
+            <li>
+              <a routerLink="/app/grupos" routerLinkActive="active">Grupos</a>
+            </li>
+            <li>
+              <a routerLink="/artigos" routerLinkActive="active">Artigos</a>
+            </li>
+            <li>
+              <a routerLink="/creator/artigos" routerLinkActive="active">Meus artigos</a>
+            </li>
+            <li>
               <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
             </li>
             @if (identity.hasAnyPermission(...creatorPermissions)) {
@@ -65,6 +78,16 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
             @if (identity.hasAnyPermission(...adminPermissions)) {
               <li>
                 <a routerLink="/admin/acessos" routerLinkActive="active">Acessos</a>
+              </li>
+            }
+            @if (identity.hasPermission(contentModeratePermission)) {
+              <li>
+                <a routerLink="/admin/moderacao" routerLinkActive="active">Moderação</a>
+              </li>
+              <li>
+                <a routerLink="/admin/revisao-editorial" routerLinkActive="active">
+                  Revisão editorial
+                </a>
               </li>
             }
             @if (identity.hasPermission(aiManagePermission)) {
@@ -160,6 +183,7 @@ export class AppLayoutComponent implements OnInit {
   readonly aiManagePermission = AI_MANAGE_PERMISSION;
   readonly aiGeneratePermission = AI_GENERATE_PERMISSION;
   readonly challengeManagePermission = CHALLENGE_MANAGE_PERMISSION;
+  readonly contentModeratePermission = CONTENT_MODERATE_PERMISSION;
   readonly creatorPermissions = CREATOR_STUDIO_PERMISSIONS;
 
   ngOnInit(): void {

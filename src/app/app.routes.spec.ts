@@ -18,7 +18,7 @@ function lazyRoutes(list: readonly Route[]): Route[] {
 describe('app.routes (W05 lazy loading)', () => {
   it('todas as páginas W05 são lazy-loaded e resolvem o componente certo', async () => {
     const lazy = lazyRoutes(routes);
-    expect(lazy.length).toBe(18);
+    expect(lazy.length).toBe(29);
     const resolved = await Promise.all(
       lazy.map(async (route) => {
         const component = (await route.loadComponent!()) as unknown as { name: string };

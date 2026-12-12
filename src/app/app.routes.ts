@@ -8,6 +8,7 @@ import {
   authGuard,
   challengeManageGuard,
   creatorGuard,
+  moderationGuard,
 } from './core/auth/auth.guard';
 import { AccessAdminPageComponent } from './features/admin/access-admin.page';
 import { AppHomePageComponent } from './features/app-home/app-home.page';
@@ -57,6 +58,26 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/certificates/verify.page').then((m) => m.VerifyPageComponent),
         title: 'Verificar certificado — LearningJ',
+      },
+      {
+        path: 'artigos',
+        loadComponent: () =>
+          import('./features/blog/articles.page').then((m) => m.ArticlesPageComponent),
+        title: 'Artigos — LearningJ',
+      },
+      {
+        path: 'artigos/:slug',
+        loadComponent: () =>
+          import('./features/blog/article.page').then((m) => m.ArticlePageComponent),
+        title: 'Artigo — LearningJ',
+      },
+      {
+        path: 'usuarios/:userId',
+        loadComponent: () =>
+          import('./features/community/public-profile.page').then(
+            (m) => m.PublicProfilePageComponent,
+          ),
+        title: 'Perfil público — LearningJ',
       },
       {
         path: 'certificados/verificar/:code',
@@ -127,6 +148,38 @@ export const routes: Routes = [
             (m) => m.ChallengeDetailPageComponent,
           ),
         title: 'Desafio — LearningJ',
+      },
+      {
+        path: 'comunidade',
+        loadComponent: () =>
+          import('./features/community/feed.page').then((m) => m.FeedPageComponent),
+        title: 'Comunidade — LearningJ',
+      },
+      {
+        path: 'grupos',
+        loadComponent: () =>
+          import('./features/groups/groups.page').then((m) => m.GroupsPageComponent),
+        title: 'Grupos de estudo — LearningJ',
+      },
+      {
+        path: 'grupos/:groupId',
+        loadComponent: () =>
+          import('./features/groups/group-detail.page').then((m) => m.GroupDetailPageComponent),
+        title: 'Grupo de estudo — LearningJ',
+      },
+      {
+        path: 'topicos/:topicId',
+        loadComponent: () =>
+          import('./features/groups/topic.page').then((m) => m.TopicPageComponent),
+        title: 'Tópico — LearningJ',
+      },
+      {
+        path: 'moderacao',
+        loadComponent: () =>
+          import('./features/moderation/my-moderation.page').then(
+            (m) => m.MyModerationPageComponent,
+          ),
+        title: 'Minhas denúncias e recursos — LearningJ',
       },
       {
         path: 'tutor/:courseId',
@@ -209,6 +262,14 @@ export const routes: Routes = [
         title: 'Minhas trilhas — LearningJ',
       },
       {
+        path: 'artigos',
+        loadComponent: () =>
+          import('./features/blog/creator-articles.page').then(
+            (m) => m.CreatorArticlesPageComponent,
+          ),
+        title: 'Meus artigos — LearningJ',
+      },
+      {
         path: 'ia',
         canActivate: [aiGenerateGuard],
         loadComponent: () =>
@@ -237,6 +298,20 @@ export const routes: Routes = [
         component: AccessAdminPageComponent,
         canActivate: [adminGuard],
         title: 'Painel de acessos — LearningJ',
+      },
+      {
+        path: 'moderacao',
+        loadComponent: () =>
+          import('./features/moderation/moderation.page').then((m) => m.ModerationPageComponent),
+        canActivate: [moderationGuard],
+        title: 'Moderação de conteúdo — LearningJ',
+      },
+      {
+        path: 'revisao-editorial',
+        loadComponent: () =>
+          import('./features/blog/review-queue.page').then((m) => m.ReviewQueuePageComponent),
+        canActivate: [moderationGuard],
+        title: 'Revisão editorial — LearningJ',
       },
       {
         path: 'ia',

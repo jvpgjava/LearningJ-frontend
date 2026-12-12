@@ -154,3 +154,6 @@ export const AI_GENERATE_PERMISSION = 'ai:generate';
 
 /** Permissão real que libera a gestão de desafios (F05). */
 export const CHALLENGE_MANAGE_PERMISSION = 'challenge:manage';
+
+/** Permissão real de moderação humana e revisão editorial (F06). */
+export const CONTENT_MODERATE_PERMISSION = 'content:moderate';
