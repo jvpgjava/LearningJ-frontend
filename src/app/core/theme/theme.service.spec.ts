@@ -7,7 +7,23 @@ describe('ThemeService', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('usa o tema do sistema quando não há preferência salva', () => {
+  it('usa o tema escuro JJNex quando não há preferência salva', () => {
+    const service = TestBed.runInInjectionContext(() => new ThemeService());
+    expect(service.preference()).toBe('dark');
+    expect(service.effectiveTheme()).toBe('dark');
+    expect(service.tokens().bg).toBe('#04101f');
+    expect(service.tokens().primary).toBe('#38bdf8');
+  });
+
+  it('respeita a preferência clara salva', () => {
+    localStorage.setItem('learningj-theme', 'light');
+    const service = TestBed.runInInjectionContext(() => new ThemeService());
+    expect(service.preference()).toBe('light');
+    expect(service.effectiveTheme()).toBe('light');
+  });
+
+  it('respeita a preferência de sistema salva', () => {
+    localStorage.setItem('learningj-theme', 'system');
     const service = TestBed.runInInjectionContext(() => new ThemeService());
     expect(service.preference()).toBe('system');
     expect(['light', 'dark']).toContain(service.effectiveTheme());
@@ -35,6 +51,7 @@ describe('ThemeService', () => {
   it('ignora valor salvo inválido', () => {
     localStorage.setItem('learningj-theme', 'neon');
     const service = TestBed.runInInjectionContext(() => new ThemeService());
-    expect(service.preference()).toBe('system');
+    expect(service.preference()).toBe('dark');
+    expect(service.effectiveTheme()).toBe('dark');
   });
 });

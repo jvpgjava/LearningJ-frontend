@@ -1,8 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { DEFAULT_THEME, JJNEX_THEME_TOKENS, type EffectiveTheme } from './theme-tokens';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
-export type EffectiveTheme = 'light' | 'dark';
+export type { EffectiveTheme };
 
 const STORAGE_KEY = 'learningj-theme';
 
@@ -27,6 +28,7 @@ export class ThemeService {
     }
     return preference;
   });
+  readonly tokens = computed(() => JJNEX_THEME_TOKENS[this.effectiveTheme()]);
 
   constructor() {
     this.mediaQuery?.addEventListener('change', (event) => {
@@ -53,9 +55,9 @@ export class ThemeService {
   private readPreference(): ThemePreference {
     try {
       const stored = this.document.defaultView?.localStorage.getItem(STORAGE_KEY) ?? null;
-      return isThemePreference(stored) ? stored : 'system';
+      return isThemePreference(stored) ? stored : DEFAULT_THEME;
     } catch {
-      return 'system';
+      return DEFAULT_THEME;
     }
   }
 }
