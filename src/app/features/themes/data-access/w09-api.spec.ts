@@ -94,7 +94,12 @@ describe('clientes W09 (contratos F07)', () => {
     const preview = firstValueFrom(api.adminPreview(null, JJNEX_DARK_TOKENS));
     const post = http.expectOne('/api/v1/admin/themes/preview');
     expect(post.request.body.tokensDark.colors.background).toBe('#050D1F');
-    post.flush({ tokensLight: null, tokensDark: JJNEX_DARK_TOKENS, contrastLight: null, contrastDark: {} });
+    post.flush({
+      tokensLight: null,
+      tokensDark: JJNEX_DARK_TOKENS,
+      contrastLight: null,
+      contrastDark: {},
+    });
     await preview;
 
     const publish = firstValueFrom(api.adminPublish('t-1', 2));

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { SessionService } from '../../core/auth/session.service';
+import { ThemeService } from '../../core/theme/theme.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
 
 @Component({
@@ -76,6 +77,11 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
         <app-theme-toggle />
       </div>
     </header>
+    @if (theme.seasonalBanner(); as banner) {
+      <p class="seasonal-banner" role="status">
+        Tema sazonal ativo: <strong>{{ banner.name }}</strong>
+      </p>
+    }
     <main id="conteudo-principal" class="content" tabindex="-1">
       <router-outlet />
     </main>
@@ -166,6 +172,16 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       margin-left: auto;
     }
 
+    .seasonal-banner {
+      margin: 0;
+      padding: 0.45rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
     .content {
       max-width: var(--max-content-width);
       min-height: 60vh;
@@ -220,6 +236,7 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
 })
 export class PublicLayoutComponent {
   readonly session = inject(SessionService);
+  readonly theme = inject(ThemeService);
   readonly menuOpen = signal(false);
 
   logout(): void {

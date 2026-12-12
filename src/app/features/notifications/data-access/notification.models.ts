@@ -1,12 +1,5 @@
 export type NotificationCategory =
-  | 'SYSTEM'
-  | 'SOCIAL'
-  | 'FORUM'
-  | 'BLOG'
-  | 'MODERATION'
-  | 'LEARNING'
-  | 'GAMIFICATION'
-  | 'REMINDERS';
+  'SYSTEM' | 'SOCIAL' | 'FORUM' | 'BLOG' | 'MODERATION' | 'LEARNING' | 'GAMIFICATION' | 'REMINDERS';
 
 export type DigestFrequency = 'NONE' | 'DAILY' | 'WEEKLY';
 

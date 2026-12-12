@@ -52,9 +52,6 @@ export class NotificationsApiService {
   }
 
   updatePreferences(preference: NotificationPreference): Observable<NotificationPreference> {
-    return this.http.put<NotificationPreference>(
-      '/api/v1/me/notification-preferences',
-      preference,
-    );
+    return this.http.put<NotificationPreference>('/api/v1/me/notification-preferences', preference);
   }
 }

@@ -1,7 +1,8 @@
 export type ThemeMode = 'LIGHT' | 'DARK';
 export type ThemeKind = 'BASE' | 'SEASONAL' | 'CAMPAIGN';
 export type ThemeStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
-export type FontFamily = 'INTER' | 'ROBOTO' | 'OPEN_SANS' | 'LATO' | 'SOURCE_SERIF' | 'JETBRAINS_MONO';
+export type FontFamily =
+  'INTER' | 'ROBOTO' | 'OPEN_SANS' | 'LATO' | 'SOURCE_SERIF' | 'JETBRAINS_MONO';
 export type Density = 'COMPACT' | 'COMFORTABLE';
 export type MotionEasing = 'LINEAR' | 'EASE_IN' | 'EASE_OUT' | 'EASE_IN_OUT';
 export type AssetKey = 'LOGO' | 'HERO_PATTERN' | 'SEASONAL_BADGE';

@@ -194,8 +194,7 @@ export function validateActiveTheme(value: unknown): ActiveTheme | null {
 }
 
 export type ThemeDocumentParse =
-  | { ok: true; document: ThemeDocument }
-  | { ok: false; error: string };
+  { ok: true; document: ThemeDocument } | { ok: false; error: string };
 
 /** Import JSON: schema fechado, sem campos desconhecidos nem URL/fonte livre. */
 export function parseThemeDocument(text: string): ThemeDocumentParse {
@@ -206,7 +205,15 @@ export function parseThemeDocument(text: string): ThemeDocumentParse {
     return { ok: false, error: 'JSON inválido: verifique a sintaxe do documento.' };
   }
   if (!isRecord(parsed)) return { ok: false, error: 'O documento deve ser um objeto JSON.' };
-  const allowed = ['schemaVersion', 'slug', 'name', 'kind', 'priority', 'tokensLight', 'tokensDark'];
+  const allowed = [
+    'schemaVersion',
+    'slug',
+    'name',
+    'kind',
+    'priority',
+    'tokensLight',
+    'tokensDark',
+  ];
   const unknown = Object.keys(parsed).filter((key) => !allowed.includes(key));
   if (unknown.length > 0) {
     return { ok: false, error: `Campos desconhecidos rejeitados: ${unknown.join(', ')}.` };

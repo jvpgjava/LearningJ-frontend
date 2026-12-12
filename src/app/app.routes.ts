@@ -9,6 +9,7 @@ import {
   challengeManageGuard,
   creatorGuard,
   moderationGuard,
+  themeManageGuard,
 } from './core/auth/auth.guard';
 import { AccessAdminPageComponent } from './features/admin/access-admin.page';
 import { AppHomePageComponent } from './features/app-home/app-home.page';
@@ -182,6 +183,28 @@ export const routes: Routes = [
         title: 'Minhas denúncias e recursos — LearningJ',
       },
       {
+        path: 'notificacoes',
+        loadComponent: () =>
+          import('./features/notifications/notifications.page').then(
+            (m) => m.NotificationsPageComponent,
+          ),
+        title: 'Notificações — LearningJ',
+      },
+      {
+        path: 'gamificacao',
+        loadComponent: () =>
+          import('./features/gamification/gamification.page').then(
+            (m) => m.GamificationPageComponent,
+          ),
+        title: 'Progresso e conquistas — LearningJ',
+      },
+      {
+        path: 'aparencia',
+        loadComponent: () =>
+          import('./features/appearance/appearance.page').then((m) => m.AppearancePageComponent),
+        title: 'Aparência e preferências — LearningJ',
+      },
+      {
         path: 'tutor/:courseId',
         loadComponent: () => import('./features/ai/tutor.page').then((m) => m.TutorPageComponent),
         title: 'Tutor — LearningJ',
@@ -319,6 +342,15 @@ export const routes: Routes = [
           import('./features/admin/ai-policies.page').then((m) => m.AiPoliciesPageComponent),
         canActivate: [aiPolicyGuard],
         title: 'Políticas de IA — LearningJ',
+      },
+      {
+        path: 'temas',
+        loadComponent: () =>
+          import('./features/themes/admin/themes-admin.page').then(
+            (m) => m.ThemesAdminPageComponent,
+          ),
+        canActivate: [themeManageGuard],
+        title: 'Temas da plataforma — LearningJ',
       },
     ],
   },

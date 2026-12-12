@@ -98,9 +98,7 @@ export class ThemesApiService {
   }
 
   adminDeleteSchedule(id: string, scheduleId: string): Observable<void> {
-    return this.http.delete<void>(
-      `/api/v1/admin/themes/${enc(id)}/schedule/${enc(scheduleId)}`,
-    );
+    return this.http.delete<void>(`/api/v1/admin/themes/${enc(id)}/schedule/${enc(scheduleId)}`);
   }
 
   adminExport(id: string): Observable<ThemeDocument> {

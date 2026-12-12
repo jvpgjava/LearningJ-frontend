@@ -21,11 +21,7 @@ export interface GamificationSummary {
 }
 
 export type GoalMetric =
-  | 'XP'
-  | 'COURSES_COMPLETED'
-  | 'ARTICLES_PUBLISHED'
-  | 'ACCEPTED_REPLIES'
-  | 'STREAK_DAYS';
+  'XP' | 'COURSES_COMPLETED' | 'ARTICLES_PUBLISHED' | 'ACCEPTED_REPLIES' | 'STREAK_DAYS';
 
 export type GoalStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 

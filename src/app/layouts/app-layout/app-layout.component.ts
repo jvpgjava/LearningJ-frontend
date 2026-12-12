@@ -8,9 +8,15 @@ import {
   AI_MANAGE_PERMISSION,
   CHALLENGE_MANAGE_PERMISSION,
   CONTENT_MODERATE_PERMISSION,
+  THEME_MANAGE_PERMISSION,
 } from '../../core/auth/models';
 import { CREATOR_STUDIO_PERMISSIONS } from '../../core/auth/creator.guard';
 import { SessionService } from '../../core/auth/session.service';
+import { ThemeService } from '../../core/theme/theme.service';
+import {
+  NotificationStateService,
+  NotificationsApiService,
+} from '../../features/notifications/data-access/notifications-api.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
 
 @Component({
@@ -53,6 +59,23 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               </li>
             </ul>
           </nav>
+          <a
+            class="notifications-link"
+            routerLink="/app/notificacoes"
+            routerLinkActive="active"
+            [attr.aria-label]="
+              notificationState.unreadCount() > 0
+                ? 'Notificações, ' + notificationState.unreadCount() + ' não lidas'
+                : 'Notificações'
+            "
+          >
+            <span aria-hidden="true">🔔</span>
+            @if (notificationState.unreadCount() > 0) {
+              <span class="unread-badge" aria-hidden="true">
+                {{ notificationState.unreadCount() > 99 ? '99+' : notificationState.unreadCount() }}
+              </span>
+            }
+          </a>
           <div class="more-menu" (keydown.escape)="moreOpen.set(false)">
             <button
               type="button"
@@ -77,6 +100,19 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
                 </li>
                 <li>
                   <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
+                </li>
+                <li>
+                  <a routerLink="/app/notificacoes" routerLinkActive="active">Notificações</a>
+                </li>
+                <li>
+                  <a routerLink="/app/gamificacao" routerLinkActive="active">
+                    Progresso e conquistas
+                  </a>
+                </li>
+                <li>
+                  <a routerLink="/app/aparencia" routerLinkActive="active">
+                    Aparência e preferências
+                  </a>
                 </li>
                 @if (identity.hasAnyPermission(...creatorPermissions)) {
                   <li>
@@ -108,6 +144,11 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
                     </a>
                   </li>
                 }
+                @if (identity.hasPermission(themeManagePermission)) {
+                  <li>
+                    <a routerLink="/admin/temas" routerLinkActive="active">Temas</a>
+                  </li>
+                }
                 @if (identity.hasPermission(aiManagePermission)) {
                   <li>
                     <a routerLink="/admin/ia" routerLinkActive="active">Políticas de IA</a>
@@ -133,6 +174,12 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
           <app-theme-toggle />
         </div>
       </header>
+      @if (theme.seasonalBanner(); as banner) {
+        <p class="seasonal-banner" role="status">
+          Tema sazonal ativo: <strong>{{ banner.name }}</strong> —
+          <a routerLink="/app/aparencia">gerenciar em Aparência</a>
+        </p>
+      }
       <main id="conteudo-principal" class="content" tabindex="-1">
         <router-outlet />
       </main>
@@ -222,6 +269,53 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       font-weight: 700;
     }
 
+    .notifications-link {
+      position: relative;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-pill);
+      background: var(--color-surface-raised);
+      color: var(--color-text);
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .notifications-link:hover,
+    .notifications-link.active {
+      border-color: var(--color-primary);
+      color: var(--color-primary-hover);
+    }
+
+    .unread-badge {
+      position: absolute;
+      top: -0.35rem;
+      right: -0.35rem;
+      min-width: 1.25rem;
+      padding: 0.05rem 0.3rem;
+      border-radius: var(--radius-pill);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .seasonal-banner {
+      margin: 0;
+      padding: 0.45rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
     .more-menu {
       position: relative;
       flex-shrink: 0;
@@ -296,6 +390,53 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
         padding-bottom: 0.25rem;
       }
 
+      .notifications-link {
+        position: relative;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border: 1px solid var(--color-border-strong);
+        border-radius: var(--radius-pill);
+        background: var(--color-surface-raised);
+        color: var(--color-text);
+        text-decoration: none;
+        font-size: 1.05rem;
+      }
+
+      .notifications-link:hover,
+      .notifications-link.active {
+        border-color: var(--color-primary);
+        color: var(--color-primary-hover);
+      }
+
+      .unread-badge {
+        position: absolute;
+        top: -0.35rem;
+        right: -0.35rem;
+        min-width: 1.25rem;
+        padding: 0.05rem 0.3rem;
+        border-radius: var(--radius-pill);
+        background: var(--color-primary);
+        color: var(--color-on-primary);
+        font-size: 0.72rem;
+        font-weight: 800;
+        line-height: 1.3;
+        text-align: center;
+      }
+
+      .seasonal-banner {
+        margin: 0;
+        padding: 0.45rem 1rem;
+        border-bottom: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-text-muted);
+        text-align: center;
+        font-size: 0.92rem;
+      }
+
       .more-menu {
         margin-left: auto;
       }
@@ -312,10 +453,17 @@ export class AppLayoutComponent implements OnInit {
   readonly challengeManagePermission = CHALLENGE_MANAGE_PERMISSION;
   readonly contentModeratePermission = CONTENT_MODERATE_PERMISSION;
   readonly creatorPermissions = CREATOR_STUDIO_PERMISSIONS;
+  readonly themeManagePermission = THEME_MANAGE_PERMISSION;
+  readonly theme = inject(ThemeService);
+  readonly notificationState = inject(NotificationStateService);
+  private readonly notificationsApi = inject(NotificationsApiService);
 
   ngOnInit(): void {
-    if (this.session.isAuthenticated() && !this.identity.permissionsLoaded()) {
-      void firstValueFrom(this.identity.getMyPermissions()).catch(() => undefined);
+    if (this.session.isAuthenticated()) {
+      if (!this.identity.permissionsLoaded()) {
+        void firstValueFrom(this.identity.getMyPermissions()).catch(() => undefined);
+      }
+      void firstValueFrom(this.notificationsApi.unreadCount()).catch(() => undefined);
     }
   }
 

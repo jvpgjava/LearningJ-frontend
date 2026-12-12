@@ -190,9 +190,7 @@ export class ThemeService {
   }
 
   /** Salva a preferência no servidor e reaplica o tema ativo. */
-  async saveServerPreference(
-    preference: ServerThemePreference,
-  ): Promise<ServerThemePreference> {
+  async saveServerPreference(preference: ServerThemePreference): Promise<ServerThemePreference> {
     if (!this.http) throw new Error('HTTP indisponível');
     const saved = await firstValueFrom(
       this.http.put<ServerThemePreference>('/api/v1/me/theme-preference', preference),
