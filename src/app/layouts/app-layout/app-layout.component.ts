@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/cor
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IdentityApiService } from '../../core/auth/identity-api.service';
-import { ADMIN_PANEL_PERMISSIONS, AI_MANAGE_PERMISSION } from '../../core/auth/models';
+import {
+  ADMIN_PANEL_PERMISSIONS,
+  AI_GENERATE_PERMISSION,
+  AI_MANAGE_PERMISSION,
+  CHALLENGE_MANAGE_PERMISSION,
+} from '../../core/auth/models';
 import { CREATOR_STUDIO_PERMISSIONS } from '../../core/auth/creator.guard';
 import { SessionService } from '../../core/auth/session.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
@@ -34,6 +39,9 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               <a routerLink="/trilhas" routerLinkActive="active">Trilhas</a>
             </li>
             <li>
+              <a routerLink="/app/desafios" routerLinkActive="active">Code Arena</a>
+            </li>
+            <li>
               <a routerLink="/app/certificados" routerLinkActive="active">Certificados</a>
             </li>
             <li>
@@ -42,6 +50,16 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
             @if (identity.hasAnyPermission(...creatorPermissions)) {
               <li>
                 <a routerLink="/creator" routerLinkActive="active">Creator Studio</a>
+              </li>
+            }
+            @if (identity.hasPermission(aiGeneratePermission)) {
+              <li>
+                <a routerLink="/creator/ia" routerLinkActive="active">Autoria com IA</a>
+              </li>
+            }
+            @if (identity.hasPermission(challengeManagePermission)) {
+              <li>
+                <a routerLink="/creator/desafios" routerLinkActive="active">Meus desafios</a>
               </li>
             }
             @if (identity.hasAnyPermission(...adminPermissions)) {
@@ -140,6 +158,8 @@ export class AppLayoutComponent implements OnInit {
   readonly identity = inject(IdentityApiService);
   readonly adminPermissions = ADMIN_PANEL_PERMISSIONS;
   readonly aiManagePermission = AI_MANAGE_PERMISSION;
+  readonly aiGeneratePermission = AI_GENERATE_PERMISSION;
+  readonly challengeManagePermission = CHALLENGE_MANAGE_PERMISSION;
   readonly creatorPermissions = CREATOR_STUDIO_PERMISSIONS;
 
   ngOnInit(): void {

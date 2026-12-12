@@ -18,7 +18,7 @@ function lazyRoutes(list: readonly Route[]): Route[] {
 describe('app.routes (W05 lazy loading)', () => {
   it('todas as páginas W05 são lazy-loaded e resolvem o componente certo', async () => {
     const lazy = lazyRoutes(routes);
-    expect(lazy.length).toBe(14);
+    expect(lazy.length).toBe(18);
     const resolved = await Promise.all(
       lazy.map(async (route) => {
         const component = (await route.loadComponent!()) as unknown as { name: string };
@@ -41,6 +41,10 @@ describe('app.routes (W05 lazy loading)', () => {
         'TutorPageComponent',
         'AiPoliciesPageComponent',
         'CourseEditorPageComponent',
+        'AiAuthoringPageComponent',
+        'ChallengesPageComponent',
+        'ChallengeDetailPageComponent',
+        'CreatorChallengesPageComponent',
       ]),
     );
   });

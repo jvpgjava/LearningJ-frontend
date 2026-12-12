@@ -1,7 +1,14 @@
 import { Routes } from '@angular/router';
 import { AppLayoutComponent } from './layouts/app-layout/app-layout.component';
 import { PublicLayoutComponent } from './layouts/public-layout/public-layout.component';
-import { adminGuard, aiPolicyGuard, authGuard, creatorGuard } from './core/auth/auth.guard';
+import {
+  adminGuard,
+  aiGenerateGuard,
+  aiPolicyGuard,
+  authGuard,
+  challengeManageGuard,
+  creatorGuard,
+} from './core/auth/auth.guard';
 import { AccessAdminPageComponent } from './features/admin/access-admin.page';
 import { AppHomePageComponent } from './features/app-home/app-home.page';
 import { LoginPageComponent } from './features/auth/login.page';
@@ -92,6 +99,7 @@ export const routes: Routes = [
       },
       {
         path: 'tentativas/:attemptId',
+        canActivate: [creatorGuard],
         loadComponent: () =>
           import('./features/assessment/attempt.page').then((m) => m.AttemptPageComponent),
         title: 'Tentativa — LearningJ',
@@ -103,6 +111,22 @@ export const routes: Routes = [
             (m) => m.CertificatesPageComponent,
           ),
         title: 'Meus certificados — LearningJ',
+      },
+      {
+        path: 'desafios',
+        loadComponent: () =>
+          import('./features/challenges/arena/challenges.page').then(
+            (m) => m.ChallengesPageComponent,
+          ),
+        title: 'Code Arena — LearningJ',
+      },
+      {
+        path: 'desafios/:challengeId',
+        loadComponent: () =>
+          import('./features/challenges/arena/challenge-detail.page').then(
+            (m) => m.ChallengeDetailPageComponent,
+          ),
+        title: 'Desafio — LearningJ',
       },
       {
         path: 'tutor/:courseId',
@@ -133,32 +157,37 @@ export const routes: Routes = [
   {
     path: 'creator',
     component: AppLayoutComponent,
-    canActivate: [creatorGuard],
+    canActivate: [authGuard],
     children: [
       {
         path: '',
         component: CreatorDashboardPageComponent,
+        canActivate: [creatorGuard],
         title: 'Creator Studio — LearningJ',
       },
       {
         path: 'cursos',
         component: CreatorCoursesPageComponent,
+        canActivate: [creatorGuard],
         title: 'Meus cursos — LearningJ',
       },
       {
         path: 'cursos/:id',
+        canActivate: [creatorGuard],
         loadComponent: () =>
           import('./features/creator/course-editor.page').then((m) => m.CourseEditorPageComponent),
         title: 'Editar curso — LearningJ',
       },
       {
         path: 'cursos/:courseId/avaliacoes',
+        canActivate: [creatorGuard],
         loadComponent: () =>
           import('./features/assessment/quiz-editor.page').then((m) => m.QuizEditorPageComponent),
         title: 'Avaliações do curso — LearningJ',
       },
       {
         path: 'quizzes/:quizId/tentativas',
+        canActivate: [creatorGuard],
         loadComponent: () =>
           import('./features/assessment/quiz-attempts.page').then(
             (m) => m.QuizAttemptsPageComponent,
@@ -167,15 +196,35 @@ export const routes: Routes = [
       },
       {
         path: 'tentativas/:attemptId',
+        canActivate: [creatorGuard],
         loadComponent: () =>
           import('./features/assessment/grading.page').then((m) => m.GradingPageComponent),
         title: 'Correção da tentativa — LearningJ',
       },
       {
         path: 'trilhas',
+        canActivate: [creatorGuard],
         loadComponent: () =>
           import('./features/paths/creator-paths.page').then((m) => m.CreatorPathsPageComponent),
         title: 'Minhas trilhas — LearningJ',
+      },
+      {
+        path: 'ia',
+        canActivate: [aiGenerateGuard],
+        loadComponent: () =>
+          import('./features/ai/authoring/ai-authoring.page').then(
+            (m) => m.AiAuthoringPageComponent,
+          ),
+        title: 'Autoria com IA — LearningJ',
+      },
+      {
+        path: 'desafios',
+        canActivate: [challengeManageGuard],
+        loadComponent: () =>
+          import('./features/challenges/manage/creator-challenges.page').then(
+            (m) => m.CreatorChallengesPageComponent,
+          ),
+        title: 'Meus desafios — LearningJ',
       },
     ],
   },
