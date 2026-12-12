@@ -50,8 +50,11 @@
   --motion-easing: ease-in-out;
   --heading-weight: 700;
   --type-scale: 1.25;
-  --max-content-width: 72rem;
-  --header-height: 3.75rem;
+  --max-content-width: 80rem;
+  --header-height: 4rem;
+  --color-surface-hover: #12294d;
+  --gradient-brand: linear-gradient(92deg, #38bdf8, #22d3ee);
+  --shadow-card: 0 2px 10px rgb(0 0 0 / 0.32);
 
   color-scheme: dark;
 }
@@ -80,6 +83,9 @@
   --color-focus: #0369a1;
   --color-skeleton: #d7e5f1;
   --gradient-hero: linear-gradient(135deg, #e0f2fe 0%, #cdeffd 55%, #bae6fd 100%);
+  --color-surface-hover: #d9eaf6;
+  --gradient-brand: linear-gradient(92deg, #075985, #0369a1);
+  --shadow-card: 0 2px 10px rgb(4 32 56 / 0.1);
   --shadow-md: 0 4px 16px rgb(4 32 56 / 0.12);
   --shadow-lg: 0 12px 36px rgb(4 32 56 / 0.18);
   color-scheme: light;
@@ -101,7 +107,8 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
@@ -119,13 +126,14 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
   letter-spacing: -0.02em;
   margin: 0 0 var(--space-4);
 }
 
 h2 {
-  font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+  font-size: clamp(1.35rem, 2.6vw, 1.75rem);
+  letter-spacing: -0.015em;
   margin: var(--space-6) 0 var(--space-3);
 }
 
@@ -257,7 +265,7 @@ button:not(.btn) {
   min-height: 2.75rem;
   padding: var(--space-2) var(--space-4);
   border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--color-text);
   font: inherit;
@@ -288,13 +296,14 @@ button:disabled {
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background: var(--gradient-brand);
+  font-weight: 800;
   color: var(--color-on-primary);
   box-shadow: var(--shadow-md);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+  filter: brightness(1.1);
   color: var(--color-on-primary);
 }
 
@@ -403,14 +412,29 @@ textarea[aria-invalid='true'] {
 .card {
   padding: var(--space-5);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--color-surface-raised);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-card);
+}
+
+a.card,
+.card-hover {
+  transition:
+    transform var(--motion-duration) var(--motion-easing),
+    box-shadow var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing);
+}
+
+a.card:hover,
+.card-hover:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-lg);
 }
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(17.5rem, 100%), 1fr));
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -475,6 +499,177 @@ textarea[aria-invalid='true'] {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* --- Linguagem de plataforma de cursos (redesign visual) --- */
+.eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 3rem 0 1.25rem;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.section-head p {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-muted);
+}
+
+.section-head .see-all {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.page-head {
+  margin-bottom: 1.75rem;
+}
+
+.page-head h1 {
+  margin-bottom: 0.4rem;
+}
+
+.page-head .lead {
+  max-width: 46rem;
+  margin: 0;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    border-color var(--motion-duration) var(--motion-easing),
+    background-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing);
+}
+
+.chip:hover,
+.chip[aria-current='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-surface-hover);
+  color: var(--color-primary-hover);
+}
+
+.search-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-pill svg {
+  position: absolute;
+  left: 1rem;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.search-pill input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.55rem 1.1rem 0.55rem 2.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: 0.98rem;
+}
+
+.progress-track {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-skeleton);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gradient-brand);
+  transition: width var(--motion-duration) var(--motion-easing);
+}
+
+.empty-state {
+  padding: clamp(1.75rem, 5vw, 3rem);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.empty-state h2,
+.empty-state h3 {
+  margin-top: 0;
+}
+
+.empty-state p {
+  max-width: 34rem;
+  margin-inline: auto;
+  color: var(--color-text-muted);
+}
+
+.skeleton-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.skeleton-block {
+  background: var(--color-skeleton);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-block {
+    animation: skeleton-pulse 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes skeleton-pulse {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.5;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

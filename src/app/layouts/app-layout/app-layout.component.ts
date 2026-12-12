@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IdentityApiService } from '../../core/auth/identity-api.service';
 import {
@@ -17,20 +24,27 @@ import {
   NotificationStateService,
   NotificationsApiService,
 } from '../../features/notifications/data-access/notifications-api.service';
+import { BrandComponent } from '../../shared/ui/site-chrome/brand.component';
+import { SiteFooterComponent } from '../../shared/ui/site-chrome/site-footer.component';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-app-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    BrandComponent,
+    SiteFooterComponent,
+    ThemeToggleComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
     <div class="app-shell">
       <header class="app-header">
         <div class="header-inner">
-          <a class="brand" routerLink="/" aria-label="LearningJ — página inicial">
-            Learning<span class="brand-accent">J</span>
-          </a>
+          <app-brand />
           <nav aria-label="Navegação da área do aluno">
             <ul>
               <li>
@@ -59,6 +73,26 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               </li>
             </ul>
           </nav>
+          <form class="search-pill header-search" role="search" (submit)="search($event)">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.8-3.8" stroke-linecap="round" />
+            </svg>
+            <label class="visually-hidden" for="busca-app">Buscar cursos</label>
+            <input
+              id="busca-app"
+              name="query"
+              type="search"
+              placeholder="Buscar cursos"
+              autocomplete="off"
+            />
+          </form>
           <a
             class="notifications-link"
             routerLink="/app/notificacoes"
@@ -69,7 +103,19 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
                 : 'Notificações'
             "
           >
-            <span aria-hidden="true">🔔</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9Z"
+                stroke-linejoin="round"
+              />
+              <path d="M10 20a2.2 2.2 0 0 0 4 0" stroke-linecap="round" />
+            </svg>
             @if (notificationState.unreadCount() > 0) {
               <span class="unread-badge" aria-hidden="true">
                 {{ notificationState.unreadCount() > 99 ? '99+' : notificationState.unreadCount() }}
@@ -171,6 +217,13 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               </ul>
             </div>
           </div>
+          <a
+            class="avatar"
+            routerLink="/app/perfil"
+            [attr.aria-label]="'Meu perfil, ' + displayName()"
+          >
+            {{ initials() }}
+          </a>
           <app-theme-toggle />
         </div>
       </header>
@@ -183,12 +236,7 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       <main id="conteudo-principal" class="content" tabindex="-1">
         <router-outlet />
       </main>
-      <footer class="site-footer">
-        <p>
-          LearningJ — plataforma educacional aberta e gratuita: cursos, avaliações, tutor de IA,
-          desafios e comunidade, sem paywall.
-        </p>
-      </footer>
+      <app-site-footer />
     </div>
   `,
   styles: `
@@ -214,20 +262,30 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       max-width: var(--max-content-width);
       min-height: var(--header-height);
       margin: 0 auto;
-      padding: 0.5rem 1rem;
+      padding: 0.45rem 1.5rem;
     }
 
-    .brand {
+    .header-search {
+      max-width: 17rem;
+    }
+
+    .avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
-      font-size: 1.35rem;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      background: var(--gradient-brand);
+      color: var(--color-on-primary);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--color-text);
       text-decoration: none;
     }
 
-    .brand-accent {
-      color: var(--color-primary);
+    .notifications-link svg {
+      width: 1.25rem;
+      height: 1.25rem;
     }
 
     nav {
@@ -262,10 +320,16 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       color: var(--color-primary-hover);
     }
 
-    nav a.active,
+    nav a.active {
+      color: var(--color-primary);
+      font-weight: 700;
+      box-shadow: inset 0 -3px 0 var(--color-primary);
+      border-radius: 0;
+    }
+
     .more-panel a.active {
-      background: var(--color-primary);
-      color: var(--color-on-primary);
+      background: var(--color-surface-hover);
+      color: var(--color-primary-hover);
       font-weight: 700;
     }
 
@@ -275,8 +339,8 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 2.5rem;
-      height: 2.5rem;
+      width: 2.75rem;
+      height: 2.75rem;
       border: 1px solid var(--color-border-strong);
       border-radius: var(--radius-pill);
       background: var(--color-surface-raised);
@@ -361,20 +425,13 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       max-width: var(--max-content-width);
       min-height: 60vh;
       margin: 0 auto;
-      padding: 2rem 1rem 3.5rem;
+      padding: 2rem 1.5rem 4rem;
     }
 
-    .site-footer {
-      border-top: 1px solid var(--color-border);
-      background: var(--color-header);
-      padding: 1.75rem 1rem;
-      color: var(--color-text-muted);
-      text-align: center;
-    }
-
-    .site-footer p {
-      max-width: 46rem;
-      margin: 0 auto;
+    @media (max-width: 1240px) {
+      .header-search {
+        display: none;
+      }
     }
 
     @media (max-width: 1080px) {
@@ -440,6 +497,14 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       .more-menu {
         margin-left: auto;
       }
+
+      .content {
+        padding: 1.5rem 1rem 3rem;
+      }
+
+      .header-inner {
+        padding-inline: 1rem;
+      }
     }
   `,
 })
@@ -457,6 +522,23 @@ export class AppLayoutComponent implements OnInit {
   readonly theme = inject(ThemeService);
   readonly notificationState = inject(NotificationStateService);
   private readonly notificationsApi = inject(NotificationsApiService);
+  private readonly router = inject(Router);
+
+  readonly displayName = computed(() => this.session.user()?.displayName ?? 'aluno');
+  readonly initials = computed(() =>
+    this.displayName()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join(''),
+  );
+
+  search(event: SubmitEvent): void {
+    event.preventDefault();
+    const query =
+      new FormData(event.target as HTMLFormElement).get('query')?.toString().trim() ?? '';
+    void this.router.navigate(['/cursos'], { queryParams: query ? { query } : {} });
+  }
 
   ngOnInit(): void {
     if (this.session.isAuthenticated()) {
