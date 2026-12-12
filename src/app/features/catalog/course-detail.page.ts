@@ -4,258 +4,545 @@ import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../core/auth/session.service';
 import { problemMessage } from '../../core/http/problem-details';
 import { ToastService } from '../../core/toast/toast.service';
+import { CourseCoverComponent } from '../../shared/ui/course-card/course-cover.component';
 import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
 import { CatalogApiService } from '../education/data-access/catalog-api.service';
 import type { ValidatedMaterial } from '../education/data-access/assessment.models';
 import type { CourseDetail, Enrollment } from '../education/data-access/education.models';
-import { LESSON_KIND_LABELS, LEVEL_LABELS } from '../education/data-access/education.models';
+import {
+  ENROLLMENT_STATUS_LABELS,
+  LESSON_KIND_LABELS,
+  LEVEL_LABELS,
+} from '../education/data-access/education.models';
 import { LearningApiService } from '../education/data-access/learning-api.service';
 
 @Component({
   selector: 'app-course-detail-page',
-  imports: [RouterLink, SkeletonComponent],
+  imports: [RouterLink, SkeletonComponent, CourseCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (loading()) {
-      <app-skeleton [lines]="6" />
+      <div class="detail-skeleton" aria-label="Carregando curso">
+        <div class="skeleton-card">
+          <div class="skeleton-block skeleton-cover"></div>
+          <div class="skeleton-block skeleton-line"></div>
+          <div class="skeleton-block skeleton-line short"></div>
+        </div>
+        <app-skeleton [lines]="6" />
+      </div>
     } @else if (error()) {
       <p class="notice notice-error" role="alert">{{ error() }}</p>
       <p>
         <a class="btn btn-secondary" routerLink="/cursos">Voltar ao catálogo</a>
       </p>
     } @else if (course()) {
-      <article>
-        <header class="course-hero">
-          <h1>{{ course()?.title }}</h1>
-          @if (course()?.coverUrl) {
-            <p>
-              <img [src]="course()?.coverUrl" [alt]="'Capa do curso ' + (course()?.title ?? '')" />
-            </p>
-          }
-          @if (course()?.description) {
-            <p>{{ course()?.description }}</p>
-          }
-          <p class="meta-row">
-            @if (course()?.level) {
-              <span class="badge badge-accent">{{ levelLabel(course()!.level!) }}</span>
-            }
-            @if (course()?.workloadHours !== null && course()?.workloadHours !== undefined) {
-              <span class="badge">{{ course()?.workloadHours }}h de carga horária</span>
-            }
-            @if (course()?.categorySlug) {
-              <span class="badge">Categoria: {{ categoryLabel() }}</span>
-            }
-          </p>
-          @if ((course()?.tags ?? []).length > 0) {
-            <p class="meta-row" aria-label="Tags do curso">
-              @for (tag of course()?.tags ?? []; track tag.id) {
-                <span class="badge">{{ tag.name }}</span>
-              }
-            </p>
-          }
-        </header>
-        @if ((course()?.objectives ?? []).length > 0) {
-          <section aria-labelledby="titulo-objetivos">
-            <h2 id="titulo-objetivos">Objetivos</h2>
-            <ul>
-              @for (objective of course()?.objectives ?? []; track objective) {
-                <li>{{ objective }}</li>
-              }
-            </ul>
-          </section>
+      <nav class="breadcrumb" aria-label="Você está aqui">
+        <a routerLink="/cursos">Cursos</a>
+        @if (course()?.categorySlug) {
+          <span aria-hidden="true">›</span>
+          <a routerLink="/cursos" [queryParams]="{ category: course()?.categorySlug }">
+            Categoria: {{ categoryLabel() }}
+          </a>
         }
-        @if ((course()?.prerequisites ?? []).length > 0) {
-          <section aria-labelledby="titulo-prerequisitos">
-            <h2 id="titulo-prerequisitos">Pré-requisitos</h2>
-            @if (prerequisiteLabels().length > 0) {
-              <ul>
-                @for (label of prerequisiteLabels(); track label) {
-                  <li>{{ label }}</li>
-                }
-              </ul>
+        <span aria-hidden="true">›</span>
+        <span aria-current="page">{{ course()?.title }}</span>
+      </nav>
+
+      <div class="detail-layout">
+        <article class="detail-main">
+          <header class="course-hero">
+            <h1>{{ course()?.title }}</h1>
+            @if (course()?.description) {
+              <p class="lead">{{ course()?.description }}</p>
             }
-            @if (unresolvedPrerequisites() === 1) {
-              <p class="meta">Recomendado concluir outro curso antes de começar este.</p>
-            } @else if (unresolvedPrerequisites() > 1) {
-              <p class="meta">
-                Recomendado concluir outros {{ unresolvedPrerequisites() }} cursos antes de começar
-                este.
+            <p class="meta-row">
+              <span class="badge badge-accent">Gratuito</span>
+              @if (course()?.level) {
+                <span class="badge">{{ levelLabel(course()!.level!) }}</span>
+              }
+              @if (course()?.workloadHours !== null && course()?.workloadHours !== undefined) {
+                <span class="badge">{{ course()?.workloadHours }}h de carga horária</span>
+              }
+              @if (moduleCount() > 0) {
+                <span class="badge">
+                  {{ moduleCount() }} {{ moduleCount() === 1 ? 'módulo' : 'módulos' }} ·
+                  {{ lessonCount() }} {{ lessonCount() === 1 ? 'aula' : 'aulas' }}
+                </span>
+              }
+            </p>
+            @if ((course()?.tags ?? []).length > 0) {
+              <p class="meta-row" aria-label="Tags do curso">
+                @for (tag of course()?.tags ?? []; track tag.id) {
+                  <a class="badge tag-link" routerLink="/cursos" [queryParams]="{ tag: tag.slug }">
+                    {{ tag.name }}
+                  </a>
+                }
               </p>
             }
-          </section>
-        }
+          </header>
 
-        <section aria-labelledby="titulo-matricula">
-          <h2 id="titulo-matricula">Matrícula</h2>
-          @if (!session.isAuthenticated()) {
-            <p>Entre para se matricular neste curso gratuito.</p>
-            <p>
-              <button type="button" class="btn btn-primary" (click)="login()">
+          @if ((course()?.objectives ?? []).length > 0) {
+            <section class="panel" aria-labelledby="titulo-objetivos">
+              <h2 id="titulo-objetivos">O que você vai aprender</h2>
+              <ul class="objectives">
+                @for (objective of course()?.objectives ?? []; track objective) {
+                  <li>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="m4.5 12.5 5 5 10-11"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                    <span>{{ objective }}</span>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+
+          <section aria-labelledby="titulo-conteudo">
+            <div class="section-head compact">
+              <div>
+                <h2 id="titulo-conteudo">Conteúdo do curso</h2>
+                @if (moduleCount() > 0) {
+                  <p>
+                    {{ moduleCount() }} {{ moduleCount() === 1 ? 'módulo' : 'módulos' }} ·
+                    {{ lessonCount() }} {{ lessonCount() === 1 ? 'aula' : 'aulas' }}
+                    @if (course()?.workloadHours) {
+                      · {{ course()?.workloadHours }}h de carga horária total
+                    }
+                  </p>
+                }
+              </div>
+            </div>
+            @if ((course()?.modules ?? []).length === 0) {
+              <p>Este curso ainda não tem módulos publicados.</p>
+            } @else {
+              <div class="modules">
+                @for (module of course()?.modules ?? []; track module.id; let first = $first) {
+                  <details class="module" [open]="first">
+                    <summary>
+                      <span class="module-title">{{ module.title }}</span>
+                      <span class="module-meta">
+                        {{ module.lessons.length }}
+                        {{ module.lessons.length === 1 ? 'aula' : 'aulas' }}
+                      </span>
+                    </summary>
+                    <ol class="lessons">
+                      @for (lesson of module.lessons; track lesson.id) {
+                        <li>
+                          <span class="lesson-kind">{{ lessonKindLabel(lesson.kind) }}</span>
+                          <span class="lesson-title">{{ lesson.title }}</span>
+                          @if (lesson.blocks.length > 0) {
+                            <span class="meta">
+                              {{ lesson.blocks.length }}
+                              {{ lesson.blocks.length === 1 ? 'bloco' : 'blocos' }}
+                            </span>
+                          }
+                        </li>
+                      }
+                    </ol>
+                  </details>
+                }
+              </div>
+            }
+          </section>
+
+          @if ((course()?.prerequisites ?? []).length > 0) {
+            <section aria-labelledby="titulo-prerequisitos">
+              <h2 id="titulo-prerequisitos">Pré-requisitos</h2>
+              @if (prerequisiteLabels().length > 0) {
+                <ul class="prerequisites">
+                  @for (label of prerequisiteLabels(); track label) {
+                    <li>{{ label }}</li>
+                  }
+                </ul>
+              }
+              @if (unresolvedPrerequisites() === 1) {
+                <p class="meta">Recomendado concluir outro curso antes de começar este.</p>
+              } @else if (unresolvedPrerequisites() > 1) {
+                <p class="meta">
+                  Recomendado concluir outros {{ unresolvedPrerequisites() }} cursos antes de
+                  começar este.
+                </p>
+              }
+            </section>
+          }
+
+          @if (enrollment()) {
+            <section aria-labelledby="titulo-materiais">
+              <h2 id="titulo-materiais">Materiais validados</h2>
+              @if (materials().length === 0) {
+                <p>Este curso ainda não tem materiais validados.</p>
+              } @else {
+                <ul class="materials">
+                  @for (material of materials(); track material.id) {
+                    <li>
+                      <strong>{{ material.fileName }}</strong>
+                      <span class="meta"
+                        >{{ material.mimeType }} · {{ material.sizeBytes }} bytes</span
+                      >
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          }
+        </article>
+
+        <aside class="enroll-card" aria-labelledby="titulo-matricula">
+          <app-course-cover
+            [title]="course()!.title"
+            [slug]="course()!.slug"
+            [coverUrl]="course()!.coverUrl"
+            badge="Gratuito"
+          />
+          <div class="enroll-body">
+            <h2 id="titulo-matricula" class="visually-hidden">Matrícula</h2>
+            <p class="price-row">
+              <span class="price">Gratuito</span>
+              <span class="meta">sem paywall, para sempre</span>
+            </p>
+            @if (!session.isAuthenticated()) {
+              <p>Entre para se matricular neste curso gratuito.</p>
+              <button type="button" class="btn btn-primary enroll-button" (click)="login()">
                 Entrar para se matricular
               </button>
-            </p>
-          } @else if (enrollmentLoading()) {
-            <app-skeleton [lines]="2" />
-          } @else if (enrollmentError()) {
-            <p class="notice notice-error" role="alert">{{ enrollmentError() }}</p>
-            <p>
-              <button type="button" class="btn btn-secondary" (click)="loadEnrollment()">
+            } @else if (enrollmentLoading()) {
+              <app-skeleton [lines]="2" />
+            } @else if (enrollmentError()) {
+              <p class="notice notice-error" role="alert">{{ enrollmentError() }}</p>
+              <button
+                type="button"
+                class="btn btn-secondary enroll-button"
+                (click)="loadEnrollment()"
+              >
                 Tentar novamente
               </button>
-            </p>
-          } @else if (enrollment()) {
-            <p>
-              Você está matriculado neste curso ({{ enrollment()?.status }}).
-              @if (enrollment()?.progressPercent !== undefined) {
-                Progresso: {{ enrollment()?.progressPercent }}%.
-              }
-            </p>
-            <p>
+            } @else if (enrollment()) {
+              <p>
+                Você está matriculado neste curso ({{ enrollmentStatusLabel() }}).
+                @if (enrollment()?.progressPercent !== undefined) {
+                  Progresso: {{ enrollment()?.progressPercent }}%.
+                }
+              </p>
+              <div
+                class="progress-track"
+                role="progressbar"
+                aria-label="Progresso no curso"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="enrollment()?.progressPercent ?? 0"
+              >
+                <div
+                  class="progress-fill"
+                  [style.width.%]="enrollment()?.progressPercent ?? 0"
+                ></div>
+              </div>
               @if (resumeLessonId()) {
                 <a
-                  class="btn btn-primary"
+                  class="btn btn-primary enroll-button"
                   [routerLink]="['/app/estudar', course()?.slug, resumeLessonId()]"
                 >
                   Continuar estudando
                 </a>
               } @else {
-                <a class="btn btn-primary" routerLink="/app/meus-cursos">Meus cursos</a>
+                <a class="btn btn-primary enroll-button" routerLink="/app/meus-cursos"
+                  >Meus cursos</a
+                >
               }
               <button
                 type="button"
-                class="btn btn-danger"
+                class="btn btn-ghost enroll-button cancel"
                 [disabled]="cancelling()"
                 (click)="cancelEnrollment()"
               >
                 {{ cancelling() ? 'Cancelando…' : 'Cancelar matrícula' }}
               </button>
-            </p>
-          } @else {
-            <p>
+            } @else {
               <button
                 type="button"
-                class="btn btn-primary"
+                class="btn btn-primary enroll-button"
                 [disabled]="enrolling()"
                 (click)="enroll()"
               >
                 {{ enrolling() ? 'Matriculando…' : 'Matricular-se gratuitamente' }}
               </button>
-            </p>
-          }
-        </section>
-
-        <section aria-labelledby="titulo-conteudo">
-          <h2 id="titulo-conteudo">Conteúdo</h2>
-          @if ((course()?.modules ?? []).length === 0) {
-            <p>Este curso ainda não tem módulos publicados.</p>
-          } @else {
-            <ol class="modules">
-              @for (module of course()?.modules ?? []; track module.id) {
-                <li class="card module-card">
-                  <strong>{{ module.title }}</strong>
-                  <ol class="lessons">
-                    @for (lesson of module.lessons; track lesson.id) {
-                      <li>
-                        {{ lesson.title }} ({{ lessonKindLabel(lesson.kind) }})
-                        @if (lesson.blocks.length > 0) {
-                          — {{ lesson.blocks.length }}
-                          {{ lesson.blocks.length === 1 ? 'bloco' : 'blocos' }}
-                        }
-                      </li>
-                    }
-                  </ol>
+            }
+            <h3 class="includes-title">Este curso inclui</h3>
+            <ul class="includes">
+              @if (course()?.workloadHours) {
+                <li>{{ course()?.workloadHours }}h de carga horária</li>
+              }
+              @if (lessonCount() > 0) {
+                <li>
+                  {{ lessonCount() }} {{ lessonCount() === 1 ? 'aula' : 'aulas' }} em
+                  {{ moduleCount() }} {{ moduleCount() === 1 ? 'módulo' : 'módulos' }}
                 </li>
               }
-            </ol>
-          }
-        </section>
-
-        @if (enrollment()) {
-          <section aria-labelledby="titulo-materiais">
-            <h2 id="titulo-materiais">Materiais validados</h2>
-            @if (materials().length === 0) {
-              <p>Este curso ainda não tem materiais validados.</p>
-            } @else {
-              <ul>
-                @for (material of materials(); track material.id) {
-                  <li>
-                    {{ material.fileName }} ({{ material.mimeType }},
-                    {{ material.sizeBytes }} bytes)
-                  </li>
-                }
-              </ul>
-            }
-          </section>
-        }
-      </article>
+              <li>Materiais do curso e anotações</li>
+              <li>Avaliações com correção</li>
+              <li>Tutor de IA com fontes citadas</li>
+              <li>Certificado ao concluir</li>
+              <li>Acesso pela web e pelo app</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
     }
   `,
   styles: `
+    .breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      color: var(--color-text-muted);
+      font-size: 0.92rem;
+    }
+    .breadcrumb a {
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .breadcrumb a:hover {
+      text-decoration: underline;
+    }
+    .detail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 22.5rem;
+      gap: 2.5rem;
+      align-items: start;
+    }
     .course-hero {
-      padding: clamp(1.5rem, 4vw, 2.5rem);
+      padding: clamp(1.5rem, 3.5vw, 2.5rem);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
-      background: var(--gradient-hero);
-      box-shadow: var(--shadow-lg);
+      background:
+        radial-gradient(26rem 14rem at 100% 0%, rgb(56 189 248 / 0.25), transparent 65%),
+        var(--gradient-hero);
+      box-shadow: var(--shadow-md);
     }
-
-    .course-hero img {
-      max-width: 100%;
-      border-radius: var(--radius-md);
+    .course-hero h1 {
+      max-width: 24ch;
     }
-
-    .meta {
-      color: var(--color-text-muted);
-    }
-
     .meta-row {
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-      margin-bottom: 0.75rem;
+      margin: 0 0 0.75rem;
     }
-
-    .notice {
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
+    .tag-link {
+      text-decoration: none;
+      min-height: 2rem;
     }
-
-    .notice-error {
-      background: var(--color-danger-bg);
-      color: var(--color-danger);
+    .tag-link:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary-hover);
     }
-
-    section {
+    .panel {
       margin-top: 2rem;
+      padding: 1.5rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
     }
-
-    .modules {
+    .panel h2 {
+      margin-top: 0;
+    }
+    .objectives {
       display: grid;
-      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+      gap: 0.85rem 1.75rem;
       margin: 0;
       padding: 0;
       list-style: none;
-      counter-reset: module;
     }
-
-    .module-card > strong {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-size: 1.1rem;
+    .objectives li {
+      display: flex;
+      gap: 0.65rem;
+      line-height: 1.5;
+    }
+    .objectives svg {
+      flex-shrink: 0;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-top: 0.15rem;
       color: var(--color-primary);
     }
-
+    .section-head.compact {
+      margin-top: 2.25rem;
+    }
+    .modules {
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+    }
+    .module + .module {
+      border-top: 1px solid var(--color-border);
+    }
+    .module summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 3.5rem;
+      padding: 0.85rem 1.25rem;
+      background: var(--color-surface-raised);
+      cursor: pointer;
+      list-style: none;
+    }
+    .module summary::-webkit-details-marker {
+      display: none;
+    }
+    .module summary::after {
+      content: '▾';
+      color: var(--color-primary);
+      font-weight: 800;
+      transition: transform var(--motion-duration) var(--motion-easing);
+    }
+    .module[open] summary::after {
+      transform: rotate(180deg);
+    }
+    .module-title {
+      font-weight: 750;
+    }
+    .module-meta {
+      margin-left: auto;
+      color: var(--color-text-muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
     .lessons {
       margin: 0;
-      padding-left: 1.4rem;
-      display: grid;
-      gap: 0.35rem;
-      color: var(--color-text-muted);
+      padding: 0.5rem 1.25rem 1rem;
+      list-style: none;
     }
-
-    .btn + .btn {
-      margin-left: 0.5rem;
+    .lessons li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-height: 2.75rem;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .lessons li:last-child {
+      border-bottom: none;
+    }
+    .lesson-kind {
+      flex-shrink: 0;
+      min-width: 4.2rem;
+      padding: 0.12rem 0.5rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-pill);
+      color: var(--color-primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+    }
+    .lesson-title {
+      flex: 1;
+    }
+    .prerequisites,
+    .materials {
+      display: grid;
+      gap: 0.6rem;
+      margin: 0;
+      padding-left: 1.3rem;
+    }
+    .materials li strong {
+      display: block;
+    }
+    .enroll-card {
+      position: sticky;
+      top: calc(var(--header-height) + 1.25rem);
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-raised);
+      box-shadow: var(--shadow-lg);
+    }
+    .enroll-body {
+      padding: 1.35rem 1.4rem 1.5rem;
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .price {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .enroll-button {
+      width: 100%;
+      min-height: 3.1rem;
+      margin-top: 0.75rem;
+      font-size: 1.02rem;
+    }
+    .enroll-button.cancel {
+      color: var(--color-danger);
+    }
+    .progress-track {
+      margin: 0.75rem 0 0.25rem;
+    }
+    .includes-title {
+      margin: 1.5rem 0 0.7rem;
+      font-size: 1rem;
+    }
+    .includes {
+      display: grid;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--color-text-muted);
+      font-size: 0.94rem;
+    }
+    .includes li::before {
+      content: '✓ ';
+      color: var(--color-primary);
+      font-weight: 800;
+    }
+    .detail-skeleton {
+      display: grid;
+      gap: 1.5rem;
+      max-width: 44rem;
+    }
+    .skeleton-cover {
+      aspect-ratio: 16 / 9;
+    }
+    .skeleton-line {
+      height: 1.1rem;
+      margin: 1rem 1.25rem 0;
+      border-radius: var(--radius-sm);
+    }
+    .skeleton-line.short {
+      width: 55%;
+      margin-bottom: 1.25rem;
+    }
+    @media (max-width: 980px) {
+      .detail-layout {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+      .enroll-card {
+        position: static;
+        order: -1;
+      }
+      .detail-main {
+        order: 2;
+      }
     }
   `,
 })
@@ -293,6 +580,22 @@ export class CourseDetailPageComponent implements OnInit {
       return '';
     }
     return this.categoryName() ?? humanizeSlug(slug);
+  }
+
+  moduleCount(): number {
+    return this.course()?.modules.length ?? 0;
+  }
+
+  lessonCount(): number {
+    return (this.course()?.modules ?? []).reduce(
+      (total, module) => total + module.lessons.length,
+      0,
+    );
+  }
+
+  enrollmentStatusLabel(): string {
+    const status = this.enrollment()?.status;
+    return status ? ENROLLMENT_STATUS_LABELS[status] : '';
   }
 
   lessonKindLabel(kind: string): string {
