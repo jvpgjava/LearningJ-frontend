@@ -8,15 +8,18 @@ import { RouterLink } from '@angular/router';
   template: `
     <h1>Área do aluno</h1>
     <p>Acompanhe seus cursos, retome de onde parou e continue aprendendo — tudo gratuito.</p>
-    <p>
+    <div class="actions">
       <a class="btn btn-primary" routerLink="/app/meus-cursos">Meus cursos</a>
       <a class="btn btn-secondary" routerLink="/cursos">Explorar o catálogo</a>
       <a class="btn btn-secondary" routerLink="/app/perfil">Meu perfil</a>
-    </p>
+    </div>
   `,
   styles: `
-    .btn + .btn {
-      margin-left: 0.5rem;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: var(--space-5);
     }
   `,
 })

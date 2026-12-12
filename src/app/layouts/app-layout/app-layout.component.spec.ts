@@ -86,6 +86,22 @@ describe('AppLayoutComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Acessos');
   });
 
+  it('agrupa rotas secundárias no menu Mais acessível', async () => {
+    const { fixture } = await setup(true, []);
+    const button = [...fixture.nativeElement.querySelectorAll('button')].find(
+      (element: HTMLButtonElement) => element.textContent?.includes('Mais'),
+    ) as HTMLButtonElement;
+    const panel = fixture.nativeElement.querySelector('#menu-mais') as HTMLElement;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hidden).toBe(true);
+    expect(panel.textContent).toContain('Certificados');
+    expect(panel.textContent).toContain('Meu perfil');
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hidden).toBe(false);
+  });
+
   it('sai e limpa a sessão ao clicar em Sair', async () => {
     const { fixture, session } = await setup(true, []);
     const router = TestBed.inject(Router);

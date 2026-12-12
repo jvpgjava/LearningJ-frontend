@@ -11,7 +11,9 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
     <header class="site-header">
       <div class="header-inner">
-        <a class="brand" routerLink="/" aria-label="LearningJ — página inicial">LearningJ</a>
+        <a class="brand" routerLink="/" aria-label="LearningJ — página inicial"
+          >Learning<span class="brand-accent">J</span></a
+        >
         <button
           type="button"
           class="btn btn-ghost menu-button"
@@ -78,20 +80,27 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       <router-outlet />
     </main>
     <footer class="site-footer">
-      <p>LearningJ — plataforma educacional aberta e gratuita. Fundação da interface (W01).</p>
+      <p>
+        LearningJ — plataforma educacional aberta e gratuita: cursos, avaliações, tutor de IA,
+        desafios e comunidade, sem paywall.
+      </p>
     </footer>
   `,
   styles: `
     .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
       border-bottom: 1px solid var(--color-border);
-      background: var(--color-surface-raised);
+      background: var(--color-header);
+      box-shadow: var(--shadow-md);
     }
 
     .header-inner {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
       max-width: var(--max-content-width);
       min-height: var(--header-height);
       margin: 0 auto;
@@ -99,10 +108,16 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
     }
 
     .brand {
-      font-size: 1.25rem;
+      flex-shrink: 0;
+      font-size: 1.35rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--color-text);
       text-decoration: none;
+    }
+
+    .brand-accent {
+      color: var(--color-primary);
     }
 
     nav {
@@ -111,7 +126,9 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
 
     nav ul {
       display: flex;
-      gap: 0.25rem;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.15rem;
       margin: 0;
       padding: 0;
       list-style: none;
@@ -119,20 +136,29 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
 
     nav a {
       display: block;
-      padding: 0.5rem 0.75rem;
-      border-radius: var(--radius-md);
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-pill);
       color: var(--color-text);
+      font-weight: 550;
       text-decoration: none;
+      white-space: nowrap;
     }
 
     nav a:hover {
-      background: var(--color-surface);
+      background: var(--color-surface-raised);
+      color: var(--color-primary-hover);
     }
 
     nav a.active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
       font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 4px;
+    }
+
+    nav .btn-ghost {
+      min-height: 2.5rem;
+      padding: 0.45rem 0.65rem;
+      white-space: nowrap;
     }
 
     .menu-button {
@@ -142,18 +168,29 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
 
     .content {
       max-width: var(--max-content-width);
+      min-height: 60vh;
       margin: 0 auto;
-      padding: 2rem 1rem 3rem;
+      padding: 2rem 1rem 3.5rem;
     }
 
     .site-footer {
       border-top: 1px solid var(--color-border);
-      padding: 1.5rem 1rem;
+      background: var(--color-header);
+      padding: 1.75rem 1rem;
       color: var(--color-text-muted);
       text-align: center;
     }
 
-    @media (max-width: 640px) {
+    .site-footer p {
+      max-width: 46rem;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1080px) {
+      .header-inner {
+        flex-wrap: wrap;
+      }
+
       .menu-button {
         display: inline-flex;
       }
@@ -161,6 +198,7 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       nav {
         display: none;
         flex-basis: 100%;
+        order: 3;
         margin-left: 0;
       }
 
@@ -170,6 +208,12 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
 
       nav ul {
         flex-direction: column;
+        align-items: stretch;
+        padding-bottom: 0.5rem;
+      }
+
+      nav a {
+        padding: 0.65rem 0.85rem;
       }
     }
   `,

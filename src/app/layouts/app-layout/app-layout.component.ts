@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IdentityApiService } from '../../core/auth/identity-api.service';
@@ -21,164 +21,291 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo principal</a>
     <div class="app-shell">
       <header class="app-header">
-        <a class="brand" routerLink="/" aria-label="LearningJ — página inicial">LearningJ</a>
-        <nav aria-label="Navegação da área do aluno">
-          <ul>
-            <li>
-              <a
-                routerLink="/app"
-                routerLinkActive="active"
-                [routerLinkActiveOptions]="{ exact: true }"
-              >
-                Área do aluno
-              </a>
-            </li>
-            <li>
-              <a routerLink="/app/meus-cursos" routerLinkActive="active">Meus cursos</a>
-            </li>
-            <li>
-              <a routerLink="/trilhas" routerLinkActive="active">Trilhas</a>
-            </li>
-            <li>
-              <a routerLink="/app/desafios" routerLinkActive="active">Code Arena</a>
-            </li>
-            <li>
-              <a routerLink="/app/certificados" routerLinkActive="active">Certificados</a>
-            </li>
-            <li>
-              <a routerLink="/app/comunidade" routerLinkActive="active">Comunidade</a>
-            </li>
-            <li>
-              <a routerLink="/app/grupos" routerLinkActive="active">Grupos</a>
-            </li>
-            <li>
-              <a routerLink="/artigos" routerLinkActive="active">Artigos</a>
-            </li>
-            <li>
-              <a routerLink="/creator/artigos" routerLinkActive="active">Meus artigos</a>
-            </li>
-            <li>
-              <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
-            </li>
-            @if (identity.hasAnyPermission(...creatorPermissions)) {
+        <div class="header-inner">
+          <a class="brand" routerLink="/" aria-label="LearningJ — página inicial">
+            Learning<span class="brand-accent">J</span>
+          </a>
+          <nav aria-label="Navegação da área do aluno">
+            <ul>
               <li>
-                <a routerLink="/creator" routerLinkActive="active">Creator Studio</a>
-              </li>
-            }
-            @if (identity.hasPermission(aiGeneratePermission)) {
-              <li>
-                <a routerLink="/creator/ia" routerLinkActive="active">Autoria com IA</a>
-              </li>
-            }
-            @if (identity.hasPermission(challengeManagePermission)) {
-              <li>
-                <a routerLink="/creator/desafios" routerLinkActive="active">Meus desafios</a>
-              </li>
-            }
-            @if (identity.hasAnyPermission(...adminPermissions)) {
-              <li>
-                <a routerLink="/admin/acessos" routerLinkActive="active">Acessos</a>
-              </li>
-            }
-            @if (identity.hasPermission(contentModeratePermission)) {
-              <li>
-                <a routerLink="/admin/moderacao" routerLinkActive="active">Moderação</a>
-              </li>
-              <li>
-                <a routerLink="/admin/revisao-editorial" routerLinkActive="active">
-                  Revisão editorial
+                <a
+                  routerLink="/app"
+                  routerLinkActive="active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                >
+                  Área do aluno
                 </a>
               </li>
-            }
-            @if (identity.hasPermission(aiManagePermission)) {
               <li>
-                <a routerLink="/admin/ia" routerLinkActive="active">Políticas de IA</a>
+                <a routerLink="/app/meus-cursos" routerLinkActive="active">Meus cursos</a>
               </li>
-            }
-            <li>
-              <a
-                routerLink="/"
-                routerLinkActive="active"
-                [routerLinkActiveOptions]="{ exact: true }"
-              >
-                Início
-              </a>
-            </li>
-            <li>
-              <button type="button" class="btn btn-ghost" (click)="logout()">Sair</button>
-            </li>
-          </ul>
-        </nav>
-        <app-theme-toggle />
+              <li>
+                <a routerLink="/trilhas" routerLinkActive="active">Trilhas</a>
+              </li>
+              <li>
+                <a routerLink="/app/desafios" routerLinkActive="active">Code Arena</a>
+              </li>
+              <li>
+                <a routerLink="/app/comunidade" routerLinkActive="active">Comunidade</a>
+              </li>
+              <li>
+                <a routerLink="/artigos" routerLinkActive="active">Artigos</a>
+              </li>
+            </ul>
+          </nav>
+          <div class="more-menu" (keydown.escape)="moreOpen.set(false)">
+            <button
+              type="button"
+              class="btn btn-secondary more-button"
+              (click)="moreOpen.update((open) => !open)"
+              [attr.aria-expanded]="moreOpen()"
+              aria-controls="menu-mais"
+              aria-haspopup="true"
+            >
+              Mais <span aria-hidden="true">▾</span>
+            </button>
+            <div id="menu-mais" class="more-panel" [hidden]="!moreOpen()">
+              <ul (click)="moreOpen.set(false)">
+                <li>
+                  <a routerLink="/app/certificados" routerLinkActive="active">Certificados</a>
+                </li>
+                <li>
+                  <a routerLink="/app/grupos" routerLinkActive="active">Grupos</a>
+                </li>
+                <li>
+                  <a routerLink="/creator/artigos" routerLinkActive="active">Meus artigos</a>
+                </li>
+                <li>
+                  <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
+                </li>
+                @if (identity.hasAnyPermission(...creatorPermissions)) {
+                  <li>
+                    <a routerLink="/creator" routerLinkActive="active">Creator Studio</a>
+                  </li>
+                }
+                @if (identity.hasPermission(aiGeneratePermission)) {
+                  <li>
+                    <a routerLink="/creator/ia" routerLinkActive="active">Autoria com IA</a>
+                  </li>
+                }
+                @if (identity.hasPermission(challengeManagePermission)) {
+                  <li>
+                    <a routerLink="/creator/desafios" routerLinkActive="active">Meus desafios</a>
+                  </li>
+                }
+                @if (identity.hasAnyPermission(...adminPermissions)) {
+                  <li>
+                    <a routerLink="/admin/acessos" routerLinkActive="active">Acessos</a>
+                  </li>
+                }
+                @if (identity.hasPermission(contentModeratePermission)) {
+                  <li>
+                    <a routerLink="/admin/moderacao" routerLinkActive="active">Moderação</a>
+                  </li>
+                  <li>
+                    <a routerLink="/admin/revisao-editorial" routerLinkActive="active">
+                      Revisão editorial
+                    </a>
+                  </li>
+                }
+                @if (identity.hasPermission(aiManagePermission)) {
+                  <li>
+                    <a routerLink="/admin/ia" routerLinkActive="active">Políticas de IA</a>
+                  </li>
+                }
+                <li>
+                  <a
+                    routerLink="/"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: true }"
+                  >
+                    Início
+                  </a>
+                </li>
+                <li>
+                  <button type="button" class="btn btn-ghost logout" (click)="logout()">
+                    Sair
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <app-theme-toggle />
+        </div>
       </header>
       <main id="conteudo-principal" class="content" tabindex="-1">
         <router-outlet />
       </main>
+      <footer class="site-footer">
+        <p>
+          LearningJ — plataforma educacional aberta e gratuita: cursos, avaliações, tutor de IA,
+          desafios e comunidade, sem paywall.
+        </p>
+      </footer>
     </div>
   `,
   styles: `
     .app-shell {
       min-height: 100vh;
-      background: var(--color-surface);
+      background: var(--color-bg);
     }
 
     .app-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1rem;
-      padding: 0.5rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
       border-bottom: 1px solid var(--color-border);
-      background: var(--color-surface-raised);
+      background: var(--color-header);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: var(--max-content-width);
+      min-height: var(--header-height);
+      margin: 0 auto;
+      padding: 0.5rem 1rem;
     }
 
     .brand {
-      font-size: 1.25rem;
+      flex-shrink: 0;
+      font-size: 1.35rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--color-text);
       text-decoration: none;
     }
 
+    .brand-accent {
+      color: var(--color-primary);
+    }
+
     nav {
       margin-left: auto;
+      min-width: 0;
     }
 
     nav ul {
       display: flex;
-      gap: 0.25rem;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 0.15rem;
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
-    nav a {
+    nav a,
+    .more-panel a {
       display: block;
-      padding: 0.5rem 0.75rem;
-      border-radius: var(--radius-md);
+      padding: 0.45rem 0.65rem;
+      border-radius: var(--radius-pill);
       color: var(--color-text);
+      font-weight: 550;
       text-decoration: none;
+      white-space: nowrap;
     }
 
-    nav a:hover {
-      background: var(--color-surface);
+    nav a:hover,
+    .more-panel a:hover {
+      background: var(--color-surface-raised);
+      color: var(--color-primary-hover);
     }
 
-    nav a.active {
+    nav a.active,
+    .more-panel a.active {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
       font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 4px;
+    }
+
+    .more-menu {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .more-button {
+      min-height: 2.5rem;
+      padding: 0.45rem 0.85rem;
+    }
+
+    .more-panel {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      z-index: 60;
+      min-width: 15rem;
+      padding: 0.5rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-raised);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .more-panel ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .more-panel a {
+      border-radius: var(--radius-md);
+      padding: 0.6rem 0.85rem;
+    }
+
+    .more-panel .logout {
+      width: 100%;
+      justify-content: flex-start;
+      min-height: 2.5rem;
+      padding: 0.6rem 0.85rem;
     }
 
     .content {
       max-width: var(--max-content-width);
+      min-height: 60vh;
       margin: 0 auto;
-      padding: 2rem 1rem 3rem;
+      padding: 2rem 1rem 3.5rem;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--color-border);
+      background: var(--color-header);
+      padding: 1.75rem 1rem;
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+
+    .site-footer p {
+      max-width: 46rem;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1080px) {
+      .header-inner {
+        flex-wrap: wrap;
+      }
+
+      nav {
+        order: 4;
+        flex-basis: 100%;
+        margin-left: 0;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+      }
+
+      .more-menu {
+        margin-left: auto;
+      }
     }
   `,
 })
 export class AppLayoutComponent implements OnInit {
   readonly session = inject(SessionService);
   readonly identity = inject(IdentityApiService);
+  readonly moreOpen = signal(false);
   readonly adminPermissions = ADMIN_PANEL_PERMISSIONS;
   readonly aiManagePermission = AI_MANAGE_PERMISSION;
   readonly aiGeneratePermission = AI_GENERATE_PERMISSION;
@@ -193,6 +320,7 @@ export class AppLayoutComponent implements OnInit {
   }
 
   logout(): void {
+    this.moreOpen.set(false);
     void this.session.logout();
   }
 }

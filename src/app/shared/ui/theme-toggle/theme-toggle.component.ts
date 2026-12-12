@@ -7,7 +7,7 @@ import { ThemeService } from '../../../core/theme/theme.service';
   template: `
     <button
       type="button"
-      class="btn btn-ghost theme-toggle"
+      class="btn btn-secondary theme-toggle"
       (click)="themeService.toggle()"
       [attr.aria-label]="
         themeService.effectiveTheme() === 'dark'
@@ -26,6 +26,9 @@ import { ThemeService } from '../../../core/theme/theme.service';
   styles: `
     .theme-toggle {
       min-height: 2.5rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
     }
   `,
 })
