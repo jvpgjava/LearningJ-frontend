@@ -1,6 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -32,6 +39,12 @@ import {
   STATUS_LABELS,
 } from '../education/data-access/education.models';
 import { MaterialApiService } from '../education/data-access/material-api.service';
+import {
+  INDEX_STATE_LABELS,
+  isIndexingInProgress,
+  type MaterialIndexStatus,
+} from '../ai/data-access/ai.models';
+import { KnowledgeApiService } from '../ai/data-access/knowledge-api.service';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'conflict' | 'error';
 
@@ -635,10 +648,43 @@ function formatBytes(bytes: number): string {
                     Revogar
                   </button>
                 }
+                @if (knowledgeStatus()[material.id]; as status) {
+                  <span class="meta">
+                    · indexação: {{ indexStateLabel(status.state) }}
+                    @if (status.revision !== null) {
+                      (revisão {{ status.revision }}, {{ status.chunkCount }} trechos)
+                    }
+                    @if (status.failureCode) {
+                      · falha: {{ status.failureCode }}
+                    }
+                  </span>
+                } @else if (knowledgeError()[material.id]) {
+                  <span class="meta">· indexação indisponível</span>
+                }
+                @if (material.status === 'VALIDATED' && material.indexEligible) {
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    [disabled]="reindexingId() === material.id"
+                    (click)="reindexMaterial(material.id)"
+                  >
+                    {{ reindexingId() === material.id ? 'Reindexando…' : 'Reindexar' }}
+                  </button>
+                }
               </li>
             }
           </ul>
         }
+        <p>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="refreshingIndex()"
+            (click)="refreshKnowledgeStatus()"
+          >
+            {{ refreshingIndex() ? 'Atualizando…' : 'Atualizar status de indexação' }}
+          </button>
+        </p>
         @if (indexStatusError()) {
           <p class="notice notice-error" role="alert">{{ indexStatusError() }}</p>
         } @else if (indexStatus().length > 0) {
@@ -809,6 +855,8 @@ export class CourseEditorPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly creator = inject(CreatorApiService);
   private readonly materialsApi = inject(MaterialApiService);
+  private readonly knowledge = inject(KnowledgeApiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly identity = inject(IdentityApiService);
   private readonly toast = inject(ToastService);
   private readonly document = inject(DOCUMENT);
@@ -828,6 +876,11 @@ export class CourseEditorPageComponent implements OnInit {
   readonly metricsError = signal<string | null>(null);
   readonly indexStatus = signal<readonly IndexStatusResponse[]>([]);
   readonly indexStatusError = signal<string | null>(null);
+  readonly knowledgeStatus = signal<Readonly<Record<string, MaterialIndexStatus>>>({});
+  readonly knowledgeError = signal<Readonly<Record<string, string>>>({});
+  readonly reindexingId = signal<string | null>(null);
+  readonly refreshingIndex = signal(false);
+  private destroyed = false;
   readonly revisions = signal<readonly RevisionResponse[]>([]);
   readonly revisionsError = signal<string | null>(null);
   readonly preview = signal<CourseDetail | null>(null);
@@ -868,6 +921,9 @@ export class CourseEditorPageComponent implements OnInit {
   private selectedFile: File | null = null;
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
+    });
     this.autosaveRequest
       .pipe(
         debounceTime(AUTOSAVE_DELAY_MS),
@@ -1541,6 +1597,79 @@ export class CourseEditorPageComponent implements OnInit {
     }
   }
 
+  indexStateLabel(state: MaterialIndexStatus['state']): string {
+    return INDEX_STATE_LABELS[state] ?? state;
+  }
+
+  async refreshKnowledgeStatus(): Promise<void> {
+    this.refreshingIndex.set(true);
+    try {
+      await this.loadKnowledgeStatus();
+      await this.loadIndexStatus();
+    } finally {
+      this.refreshingIndex.set(false);
+    }
+  }
+
+  async reindexMaterial(materialId: string): Promise<void> {
+    if (this.reindexingId()) {
+      return;
+    }
+    this.reindexingId.set(materialId);
+    try {
+      const job = await firstValueFrom(this.knowledge.reindex(materialId));
+      this.toast.success(
+        `Reindexação aceita (revisão ${job.revision}). Acompanhe o status do material.`,
+      );
+      await this.pollKnowledgeStatus(materialId);
+    } catch (error) {
+      if (error instanceof HttpErrorResponse && error.status === 429) {
+        this.toast.error(
+          'Quota de reindexação excedida (3 por hora por material). Tente mais tarde.',
+        );
+      } else if (error instanceof HttpErrorResponse && error.status === 404) {
+        this.toast.error('Material não elegível para indexação ou sem permissão de edição.');
+      } else {
+        this.toast.error(problemMessage(error));
+      }
+    } finally {
+      this.reindexingId.set(null);
+    }
+  }
+
+  /** Polling limitado (10 × 3s) até estado final; nunca loop infinito. */
+  private async pollKnowledgeStatus(materialId: string): Promise<void> {
+    for (let attempt = 0; attempt < 10 && !this.destroyed; attempt++) {
+      await this.loadKnowledgeStatusFor(materialId);
+      const status = this.knowledgeStatus()[materialId];
+      if (!status || !isIndexingInProgress(status.state)) {
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }
+  }
+
+  private async loadKnowledgeStatus(): Promise<void> {
+    await Promise.all(this.materials().map((material) => this.loadKnowledgeStatusFor(material.id)));
+  }
+
+  private async loadKnowledgeStatusFor(materialId: string): Promise<void> {
+    try {
+      const status = await firstValueFrom(this.knowledge.getIndexStatus(materialId));
+      this.knowledgeStatus.update((items) => ({ ...items, [materialId]: status }));
+      this.knowledgeError.update((items) => {
+        const next = { ...items };
+        delete next[materialId];
+        return next;
+      });
+    } catch (error) {
+      this.knowledgeError.update((items) => ({
+        ...items,
+        [materialId]: problemMessage(error),
+      }));
+    }
+  }
+
   async restoreRevision(version: number): Promise<void> {
     const course = this.course();
     if (!course) {
@@ -1594,6 +1723,7 @@ export class CourseEditorPageComponent implements OnInit {
     this.materialsError.set(null);
     try {
       this.materials.set(await firstValueFrom(this.materialsApi.listCourseMaterials(course.id)));
+      void this.loadKnowledgeStatus();
     } catch (error) {
       this.materialsError.set(problemMessage(error));
     }

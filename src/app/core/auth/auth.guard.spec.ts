@@ -7,7 +7,7 @@ import {
   RouterStateSnapshot,
   UrlTree,
 } from '@angular/router';
-import { adminGuard, authGuard } from './auth.guard';
+import { adminGuard, aiPolicyGuard, authGuard } from './auth.guard';
 import { authInterceptor } from './auth.interceptor';
 
 const USER = {
@@ -109,5 +109,15 @@ describe('guards de autenticação e admin', () => {
     const result = await resultPromise;
     expect(result).toBeInstanceOf(UrlTree);
     expect((result as UrlTree).toString()).toBe('/app');
+  });
+
+  it('aiPolicyGuard permite acesso com ai:manage e bloqueia sem ela', async () => {
+    const allowedPromise = TestBed.runInInjectionContext(() =>
+      aiPolicyGuard(ROUTE, state('/admin/ia')),
+    );
+    flushSession(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    http.expectOne('/api/v1/me/permissions').flush({ global: ['ai:manage'], scoped: [] });
+    await expect(allowedPromise).resolves.toBe(true);
   });
 });

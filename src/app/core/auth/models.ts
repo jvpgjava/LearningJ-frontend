@@ -145,3 +145,6 @@ export const ADMIN_PANEL_PERMISSIONS: readonly string[] = [
   'user:manage',
   'audit:read',
 ];
+
+/** Permissão real do catálogo que libera as políticas de IA (F04). */
+export const AI_MANAGE_PERMISSION = 'ai:manage';

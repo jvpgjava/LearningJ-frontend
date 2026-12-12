@@ -1,13 +1,12 @@
 import { Routes } from '@angular/router';
 import { AppLayoutComponent } from './layouts/app-layout/app-layout.component';
 import { PublicLayoutComponent } from './layouts/public-layout/public-layout.component';
-import { adminGuard, authGuard, creatorGuard } from './core/auth/auth.guard';
+import { adminGuard, aiPolicyGuard, authGuard, creatorGuard } from './core/auth/auth.guard';
 import { AccessAdminPageComponent } from './features/admin/access-admin.page';
 import { AppHomePageComponent } from './features/app-home/app-home.page';
 import { LoginPageComponent } from './features/auth/login.page';
 import { CatalogPageComponent } from './features/catalog/catalog.page';
 import { CourseDetailPageComponent } from './features/catalog/course-detail.page';
-import { CourseEditorPageComponent } from './features/creator/course-editor.page';
 import { CreatorCoursesPageComponent } from './features/creator/creator-courses.page';
 import { CreatorDashboardPageComponent } from './features/creator/creator-dashboard.page';
 import { DemoPageComponent } from './features/demo/demo.page';
@@ -105,6 +104,11 @@ export const routes: Routes = [
           ),
         title: 'Meus certificados — LearningJ',
       },
+      {
+        path: 'tutor/:courseId',
+        loadComponent: () => import('./features/ai/tutor.page').then((m) => m.TutorPageComponent),
+        title: 'Tutor — LearningJ',
+      },
     ],
   },
   {
@@ -143,7 +147,8 @@ export const routes: Routes = [
       },
       {
         path: 'cursos/:id',
-        component: CourseEditorPageComponent,
+        loadComponent: () =>
+          import('./features/creator/course-editor.page').then((m) => m.CourseEditorPageComponent),
         title: 'Editar curso — LearningJ',
       },
       {
@@ -177,12 +182,19 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: AppLayoutComponent,
-    canActivate: [adminGuard],
     children: [
       {
         path: 'acessos',
         component: AccessAdminPageComponent,
+        canActivate: [adminGuard],
         title: 'Painel de acessos — LearningJ',
+      },
+      {
+        path: 'ia',
+        loadComponent: () =>
+          import('./features/admin/ai-policies.page').then((m) => m.AiPoliciesPageComponent),
+        canActivate: [aiPolicyGuard],
+        title: 'Políticas de IA — LearningJ',
       },
     ],
   },

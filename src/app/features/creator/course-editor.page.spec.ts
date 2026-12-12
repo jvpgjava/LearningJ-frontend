@@ -128,6 +128,22 @@ describe('CourseEditorPageComponent', () => {
   }
 
   afterEach(() => {
+    for (const pending of http.match((request) =>
+      /^\/api\/v1\/materials\/[^/]+\/index-status$/.test(request.url),
+    )) {
+      pending.flush({
+        materialId: 'mat-1',
+        courseId: 'course-1',
+        revision: null,
+        state: 'NOT_INDEXED',
+        jobStatus: null,
+        attempt: null,
+        failureCode: null,
+        chunkCount: 0,
+        modelVersion: null,
+        updatedAt: null,
+      });
+    }
     http.verify();
   });
 
@@ -1584,6 +1600,55 @@ describe('CourseEditorPageComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 1300));
     http.expectNone('/api/v1/creator/courses/course-1');
     expect(component.saveState()).toBe('idle');
+  });
+
+  it('mostra index-status do knowledge e reindexa com quota 429 tratada', async () => {
+    const fixture = await setup();
+    await flushInitial(DETAIL, {
+      ...SECTIONS,
+      materials: [
+        {
+          id: 'mat-1',
+          courseId: 'course-1',
+          fileName: 'apostila.pdf',
+          sizeBytes: 1024,
+          mimeType: 'application/pdf',
+          license: null,
+          indexEligible: true,
+          status: 'VALIDATED',
+          createdAt: '2026-12-11T00:00:00Z',
+        },
+      ],
+    });
+    await tick();
+    http.expectOne('/api/v1/materials/mat-1/index-status').flush({
+      materialId: 'mat-1',
+      courseId: 'course-1',
+      revision: 1,
+      state: 'INDEXED',
+      jobStatus: 'INDEXED',
+      attempt: 1,
+      failureCode: null,
+      chunkCount: 8,
+      modelVersion: 'deterministic-hash-v1',
+      updatedAt: '2026-12-11T00:00:00Z',
+    });
+    await tick();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('indexação: Indexado');
+    expect(text).toContain('Reindexar');
+
+    const component = fixture.componentInstance;
+    const reindexing = component.reindexMaterial('mat-1');
+    const request = http.expectOne('/api/v1/creator/materials/mat-1/reindex');
+    expect(request.request.method).toBe('POST');
+    request.flush(
+      { title: 'Quota', status: 429, code: 'quota_exceeded' },
+      { status: 429, statusText: 'Too Many Requests' },
+    );
+    await reindexing;
+    expect(component.reindexingId()).toBeNull();
   });
 });
 

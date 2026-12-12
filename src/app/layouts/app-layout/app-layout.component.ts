@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/cor
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { IdentityApiService } from '../../core/auth/identity-api.service';
-import { ADMIN_PANEL_PERMISSIONS } from '../../core/auth/models';
+import { ADMIN_PANEL_PERMISSIONS, AI_MANAGE_PERMISSION } from '../../core/auth/models';
 import { CREATOR_STUDIO_PERMISSIONS } from '../../core/auth/creator.guard';
 import { SessionService } from '../../core/auth/session.service';
 import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.component';
@@ -47,6 +47,11 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
             @if (identity.hasAnyPermission(...adminPermissions)) {
               <li>
                 <a routerLink="/admin/acessos" routerLinkActive="active">Acessos</a>
+              </li>
+            }
+            @if (identity.hasPermission(aiManagePermission)) {
+              <li>
+                <a routerLink="/admin/ia" routerLinkActive="active">Políticas de IA</a>
               </li>
             }
             <li>
@@ -134,6 +139,7 @@ export class AppLayoutComponent implements OnInit {
   readonly session = inject(SessionService);
   readonly identity = inject(IdentityApiService);
   readonly adminPermissions = ADMIN_PANEL_PERMISSIONS;
+  readonly aiManagePermission = AI_MANAGE_PERMISSION;
   readonly creatorPermissions = CREATOR_STUDIO_PERMISSIONS;
 
   ngOnInit(): void {
