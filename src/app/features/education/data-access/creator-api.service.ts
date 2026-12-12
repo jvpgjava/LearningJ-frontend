@@ -30,9 +30,8 @@ import type {
  * course:publish com escopo COURSE).
  *
  * Atenção: GET /api/v1/creator/dashboard e GET /api/v1/creator/review-queue
- * existem no education-service mas não têm rota no gateway (verificado em
- * api-gateway/src/main/resources/application.yml em 11/12/2026); até o
- * gateway roteá-las, respondem 404 e a UI exibe indisponibilidade.
+ * passaram a ter rota no gateway na F03 (verificado em
+ * api-gateway/src/main/resources/application.yml em 11/12/2026).
  */
 @Injectable({ providedIn: 'root' })
 export class CreatorApiService {

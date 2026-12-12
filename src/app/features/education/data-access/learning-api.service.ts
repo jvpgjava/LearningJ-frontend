@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import type { Observable } from 'rxjs';
+import type { ValidatedMaterial } from './assessment.models';
 import type { Enrollment, LessonProgress, Note } from './education.models';
 
 /**
@@ -8,11 +9,8 @@ import type { Enrollment, LessonProgress, Note } from './education.models';
  * curso PUBLISHED (409 caso contrário); matrícula ativa existente é devolvida
  * sem duplicar. Progresso é idempotente (PUT); concluir a última aula marca
  * o curso concluído no backend. Notas têm no máximo 5000 caracteres e são
- * só do dono. Favoritos são UUIDs de aulas.
- *
- * Atenção: GET /api/v1/me/bookmarks não tem rota no gateway (verificado em
- * api-gateway/src/main/resources/application.yml em 11/12/2026); até o
- * gateway roteá-la, favoritos respondem 404 e a UI exibe indisponibilidade.
+ * só do dono. Favoritos são UUIDs de aulas. Materiais do aluno (E08/F03)
+ * listam só os VALIDATED do curso.
  */
 @Injectable({ providedIn: 'root' })
 export class LearningApiService {
@@ -75,5 +73,12 @@ export class LearningApiService {
 
   listBookmarks(): Observable<readonly string[]> {
     return this.http.get<readonly string[]>('/api/v1/me/bookmarks');
+  }
+
+  /** Materiais validados do curso para o aluno (F03); em quarentena nunca aparecem. */
+  listCourseMaterials(courseId: string): Observable<readonly ValidatedMaterial[]> {
+    return this.http.get<readonly ValidatedMaterial[]>(
+      `/api/v1/courses/${encodeURIComponent(courseId)}/materials`,
+    );
   }
 }

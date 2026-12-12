@@ -41,6 +41,14 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               <a routerLink="/cursos" routerLinkActive="active">Cursos</a>
             </li>
             <li>
+              <a routerLink="/trilhas" routerLinkActive="active">Trilhas</a>
+            </li>
+            <li>
+              <a routerLink="/certificados/verificar" routerLinkActive="active">
+                Verificar certificado
+              </a>
+            </li>
+            <li>
               <a routerLink="/componentes" routerLinkActive="active">Componentes</a>
             </li>
             <li>

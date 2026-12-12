@@ -46,6 +46,18 @@ export const routes: Routes = [
         component: CourseDetailPageComponent,
         title: 'Curso — LearningJ',
       },
+      {
+        path: 'certificados/verificar',
+        loadComponent: () =>
+          import('./features/certificates/verify.page').then((m) => m.VerifyPageComponent),
+        title: 'Verificar certificado — LearningJ',
+      },
+      {
+        path: 'certificados/verificar/:code',
+        loadComponent: () =>
+          import('./features/certificates/verify.page').then((m) => m.VerifyPageComponent),
+        title: 'Verificar certificado — LearningJ',
+      },
     ],
   },
   {
@@ -73,6 +85,45 @@ export const routes: Routes = [
         component: StudyPageComponent,
         title: 'Estudar — LearningJ',
       },
+      {
+        path: 'avaliacoes/:quizId',
+        loadComponent: () =>
+          import('./features/assessment/quiz.page').then((m) => m.QuizPageComponent),
+        title: 'Avaliação — LearningJ',
+      },
+      {
+        path: 'tentativas/:attemptId',
+        loadComponent: () =>
+          import('./features/assessment/attempt.page').then((m) => m.AttemptPageComponent),
+        title: 'Tentativa — LearningJ',
+      },
+      {
+        path: 'certificados',
+        loadComponent: () =>
+          import('./features/certificates/certificates.page').then(
+            (m) => m.CertificatesPageComponent,
+          ),
+        title: 'Meus certificados — LearningJ',
+      },
+    ],
+  },
+  {
+    path: 'trilhas',
+    component: AppLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/paths/paths.page').then((m) => m.PathsPageComponent),
+        title: 'Trilhas — LearningJ',
+      },
+      {
+        path: ':pathId',
+        loadComponent: () =>
+          import('./features/paths/path-detail.page').then((m) => m.PathDetailPageComponent),
+        title: 'Trilha — LearningJ',
+      },
     ],
   },
   {
@@ -94,6 +145,32 @@ export const routes: Routes = [
         path: 'cursos/:id',
         component: CourseEditorPageComponent,
         title: 'Editar curso — LearningJ',
+      },
+      {
+        path: 'cursos/:courseId/avaliacoes',
+        loadComponent: () =>
+          import('./features/assessment/quiz-editor.page').then((m) => m.QuizEditorPageComponent),
+        title: 'Avaliações do curso — LearningJ',
+      },
+      {
+        path: 'quizzes/:quizId/tentativas',
+        loadComponent: () =>
+          import('./features/assessment/quiz-attempts.page').then(
+            (m) => m.QuizAttemptsPageComponent,
+          ),
+        title: 'Tentativas do quiz — LearningJ',
+      },
+      {
+        path: 'tentativas/:attemptId',
+        loadComponent: () =>
+          import('./features/assessment/grading.page').then((m) => m.GradingPageComponent),
+        title: 'Correção da tentativa — LearningJ',
+      },
+      {
+        path: 'trilhas',
+        loadComponent: () =>
+          import('./features/paths/creator-paths.page').then((m) => m.CreatorPathsPageComponent),
+        title: 'Minhas trilhas — LearningJ',
       },
     ],
   },

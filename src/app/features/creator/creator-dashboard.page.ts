@@ -16,6 +16,7 @@ import { STATUS_LABELS } from '../education/data-access/education.models';
     <h1>Creator Studio</h1>
     <p>
       <a class="btn btn-primary" routerLink="/creator/cursos">Meus cursos</a>
+      <a class="btn btn-secondary" routerLink="/creator/trilhas">Minhas trilhas</a>
     </p>
 
     @if (loading()) {

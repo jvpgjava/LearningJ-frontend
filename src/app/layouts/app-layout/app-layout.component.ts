@@ -31,6 +31,12 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               <a routerLink="/app/meus-cursos" routerLinkActive="active">Meus cursos</a>
             </li>
             <li>
+              <a routerLink="/trilhas" routerLinkActive="active">Trilhas</a>
+            </li>
+            <li>
+              <a routerLink="/app/certificados" routerLinkActive="active">Certificados</a>
+            </li>
+            <li>
               <a routerLink="/app/perfil" routerLinkActive="active">Meu perfil</a>
             </li>
             @if (identity.hasAnyPermission(...creatorPermissions)) {

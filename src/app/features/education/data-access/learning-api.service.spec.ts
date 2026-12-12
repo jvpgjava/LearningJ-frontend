@@ -148,4 +148,32 @@ describe('LearningApiService', () => {
     removeRequest.flush(null);
     await expect(removed).resolves.toBeNull();
   });
+
+  it('lista só os materiais validados do curso para o aluno', async () => {
+    const materials = firstValueFrom(service.listCourseMaterials('course-1'));
+    http.expectOne('/api/v1/courses/course-1/materials').flush([
+      {
+        id: 'mat-1',
+        courseId: 'course-1',
+        fileName: 'apostila.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 12345,
+        status: 'VALIDATED',
+        license: null,
+        indexEligible: true,
+      },
+    ]);
+    await expect(materials).resolves.toEqual([
+      {
+        id: 'mat-1',
+        courseId: 'course-1',
+        fileName: 'apostila.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 12345,
+        status: 'VALIDATED',
+        license: null,
+        indexEligible: true,
+      },
+    ]);
+  });
 });

@@ -6,6 +6,7 @@ import { problemMessage } from '../../core/http/problem-details';
 import { ToastService } from '../../core/toast/toast.service';
 import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
 import { CatalogApiService } from '../education/data-access/catalog-api.service';
+import type { ValidatedMaterial } from '../education/data-access/assessment.models';
 import type { CourseDetail, Enrollment } from '../education/data-access/education.models';
 import { LESSON_KIND_LABELS, LEVEL_LABELS } from '../education/data-access/education.models';
 import { LearningApiService } from '../education/data-access/learning-api.service';
@@ -149,6 +150,24 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
             </ol>
           }
         </section>
+
+        @if (enrollment()) {
+          <section aria-labelledby="titulo-materiais">
+            <h2 id="titulo-materiais">Materiais validados</h2>
+            @if (materials().length === 0) {
+              <p>Este curso ainda não tem materiais validados.</p>
+            } @else {
+              <ul>
+                @for (material of materials(); track material.id) {
+                  <li>
+                    {{ material.fileName }} ({{ material.mimeType }},
+                    {{ material.sizeBytes }} bytes)
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
       </article>
     }
   `,
@@ -197,6 +216,7 @@ export class CourseDetailPageComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly enrollment = signal<Enrollment | null>(null);
+  readonly materials = signal<readonly ValidatedMaterial[]>([]);
   readonly enrollmentLoading = signal(false);
   readonly enrollmentError = signal<string | null>(null);
   readonly enrolling = signal(false);
@@ -269,6 +289,13 @@ export class CourseDetailPageComponent implements OnInit {
       this.enrollmentError.set(problemMessage(error));
     } finally {
       this.enrollmentLoading.set(false);
+    }
+    if (this.enrollment() !== null) {
+      try {
+        this.materials.set(await firstValueFrom(this.learning.listCourseMaterials(course.id)));
+      } catch {
+        this.materials.set([]);
+      }
     }
   }
 

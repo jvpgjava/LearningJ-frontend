@@ -146,6 +146,8 @@ describe('CourseDetailPageComponent', () => {
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
+    http.expectOne('/api/v1/courses/course-1/materials').flush([]);
+    await tick();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -167,6 +169,8 @@ describe('CourseDetailPageComponent', () => {
     flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
+    await tick();
+    http.expectOne('/api/v1/courses/course-1/materials').flush([]);
     await tick();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -199,11 +203,40 @@ describe('CourseDetailPageComponent', () => {
     );
   });
 
+  it('lista os materiais validados do curso para o aluno matriculado', async () => {
+    const fixture = await setup(true);
+    flushCourse();
+    await tick();
+    http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
+    await tick();
+    http.expectOne('/api/v1/courses/course-1/materials').flush([
+      {
+        id: 'mat-1',
+        courseId: 'course-1',
+        fileName: 'apostila.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 12345,
+        status: 'VALIDATED',
+        license: null,
+        indexEligible: true,
+      },
+    ]);
+    await tick();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Materiais validados');
+    expect(text).toContain('apostila.pdf');
+  });
+
   it('mantém a matrícula quando o cancelamento falha', async () => {
     const fixture = await setup(true);
     flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
+    await tick();
+    http.expectOne('/api/v1/courses/course-1/materials').flush([]);
     await tick();
     fixture.detectChanges();
     await fixture.whenStable();
@@ -286,6 +319,8 @@ describe('CourseDetailPageComponent', () => {
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
+    http.expectOne('/api/v1/courses/course-1/materials').flush([]);
+    await tick();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -307,6 +342,8 @@ describe('CourseDetailPageComponent', () => {
     });
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
+    await tick();
+    http.expectOne('/api/v1/courses/course-1/materials').flush([]);
     await tick();
     fixture.detectChanges();
     await fixture.whenStable();

@@ -62,6 +62,9 @@ function formatBytes(bytes: number): string {
     } @else if (course()) {
       <p>
         <a class="btn btn-secondary" routerLink="/creator/cursos">Voltar a meus cursos</a>
+        <a class="btn btn-primary" [routerLink]="['/creator/cursos', course()?.id, 'avaliacoes']">
+          Avaliações (questões e quizzes)
+        </a>
       </p>
       <h1>Editar curso: {{ course()?.title }}</h1>
       <p>
