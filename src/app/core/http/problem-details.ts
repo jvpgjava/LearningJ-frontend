@@ -4,6 +4,19 @@ interface ProblemDetailsBody {
   title?: string;
   detail?: string;
   status?: number;
+  code?: string;
+  traceId?: string;
+}
+
+/** `code` estável do Problem Details (ex.: quota_exceeded), ou null. */
+export function problemCode(error: unknown): string | null {
+  if (error instanceof HttpErrorResponse) {
+    const body = error.error as ProblemDetailsBody | string | null;
+    if (body && typeof body === 'object' && typeof body.code === 'string') {
+      return body.code;
+    }
+  }
+  return null;
 }
 
 /** Mensagem legível de um erro HTTP, preferindo RFC 9457 Problem Details. */
