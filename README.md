@@ -42,6 +42,14 @@ e desabilita submissões enquanto a flag estiver desligada. A especificação de
 checklists por fase e status comprovado, está em
 [apps/web/README.md](apps/web/README.md).
 
+Em 12/12/2026 a web ganhou o polimento visual com a identidade da JJNex: tema
+escuro azul-marinho com azul claro/ciano e branco como padrão (tema claro e
+preferência salva continuam respeitados), tokens tipados centralizados como
+fallback local para o futuro contrato de temas, header do aluno sem quebra com
+menu "Mais", cards em catálogo/blog/Code Arena/trilhas, datas em pt-BR e textos
+atualizados para o estado atual da plataforma. A fase W09 (temas/notificações
+pelo backend) segue planejada, ainda não entregue.
+
 ### Como o LearningJ ajuda no dia a dia
 
 - **Descobrir sem conta, estudar com conta:** o catálogo (`/cursos`) é público, com
@@ -73,6 +81,14 @@ checklists por fase e status comprovado, está em
 Uma única aplicação Angular, sem microfrontends e sem Docker. Cada área é uma feature
 com páginas, componentes e acesso a dados próprios; o detalhamento e os checklists
 ficam em [apps/web/README.md](apps/web/README.md).
+
+Em 12/12/2026 a web ganhou o polimento visual com a identidade da JJNex: tema
+escuro azul-marinho com azul claro/ciano e branco como padrão (tema claro e
+preferência salva continuam respeitados), tokens tipados centralizados como
+fallback local para o futuro contrato de temas, header do aluno sem quebra com
+menu "Mais", cards em catálogo/blog/Code Arena/trilhas, datas em pt-BR e textos
+atualizados para o estado atual da plataforma. A fase W09 (temas/notificações
+pelo backend) segue planejada, ainda não entregue.
 
 | Área | Rotas principais | Responsabilidade |
 | --- | --- | --- |
@@ -127,16 +143,17 @@ reais são do Nginx). Nenhum segredo entra no bundle.
 
 ### Acessibilidade e tema
 
-Tema claro, escuro ou do sistema (persistido só como preferência), navegação por
+Tema escuro JJNex (azul-marinho, ciano e branco) como padrão, com tema claro ou do sistema por preferência salva (persistida só como preferência), navegação por
 teclado com skip link e foco visível, `Escape` fecha diálogos, layout responsivo e
 contraste WCAG 2.2 AA verificado em todos os pares de cores dos tokens.
 
 ### Testes
 
 Vitest 5 para unitários com cobertura (meta 85% linhas/statements/funções, 80%
-branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição de W08:
-**398 testes unitários** passando, cobertura de linhas de 80,55% (abaixo da meta de
-85%, registrada em `apps/web/README.md`) e **99 testes E2E** passando (1 ignorado por
+branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição do
+polimento visual JJNex (12/12/2026): **409 testes unitários** passando, cobertura
+de linhas de 80,70%, funções de 65,77% e branches de 68,82% (abaixo das metas,
+registradas em `apps/web/README.md`) e **99 testes E2E** passando (1 ignorado por
 design, pois o menu móvel só existe no viewport móvel), além de lint limpo.
 
 ## Perfis de Acesso

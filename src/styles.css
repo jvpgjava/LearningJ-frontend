@@ -75,7 +75,7 @@
   --color-on-danger: #ffffff;
   --color-focus: #0369a1;
   --color-skeleton: #d7e5f1;
-  --gradient-hero: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 55%, #7dd3fc 100%);
+  --gradient-hero: linear-gradient(135deg, #e0f2fe 0%, #cdeffd 55%, #bae6fd 100%);
   --shadow-md: 0 4px 16px rgb(4 32 56 / 0.12);
   --shadow-lg: 0 12px 36px rgb(4 32 56 / 0.18);
   color-scheme: light;

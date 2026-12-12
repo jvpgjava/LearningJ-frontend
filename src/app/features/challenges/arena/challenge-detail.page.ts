@@ -176,7 +176,10 @@ const POLL_INTERVAL_MS = 3000;
       <section aria-labelledby="dicas">
         <h2 id="dicas">Dicas</h2>
         @if ((challenge.hintsCount ?? 0) > 0) {
-          <p>Este desafio tem {{ challenge.hintsCount }} dica(s) progressiva(s).</p>
+          <p>
+            Este desafio tem {{ challenge.hintsCount }}
+            {{ challenge.hintsCount === 1 ? 'dica progressiva' : 'dicas progressivas' }}.
+          </p>
           <ul>
             @for (hint of revealedHints(); track hint.level) {
               <li>

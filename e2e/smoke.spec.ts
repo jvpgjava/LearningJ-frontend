@@ -20,7 +20,8 @@ test('alternar o tema muda o atributo data-theme', async ({ page }) => {
 test('navegação por teclado: link de pular para o conteúdo', async ({ page }) => {
   await page.goto('/');
   const skipLink = page.getByRole('link', { name: 'Pular para o conteúdo principal' });
-  await expect(skipLink).toBeHidden();
+  const boxBeforeFocus = await skipLink.boundingBox();
+  expect(boxBeforeFocus?.width ?? 0).toBeLessThanOrEqual(1);
   await page.keyboard.press('Tab');
   await expect(skipLink).toBeFocused();
   await expect(skipLink).toBeVisible();

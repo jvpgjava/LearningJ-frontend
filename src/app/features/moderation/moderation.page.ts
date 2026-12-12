@@ -53,7 +53,9 @@ import { formatDateTimePtBr } from '../../shared/format-date';
           <li>
             <strong>{{ moderationCase.targetType }}</strong>
             {{ moderationCase.targetReference ?? moderationCase.targetId ?? '' }} —
-            {{ moderationCase.reportsCount }} denúncia(s) · {{ statusLabel(moderationCase) }}
+            {{ moderationCase.reportsCount }}
+            {{ moderationCase.reportsCount === 1 ? 'denúncia' : 'denúncias' }} ·
+            {{ statusLabel(moderationCase) }}
             <button type="button" class="btn btn-secondary" (click)="openCase(moderationCase)">
               Abrir caso
             </button>

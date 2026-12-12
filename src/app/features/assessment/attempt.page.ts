@@ -79,7 +79,8 @@ import {
           @for (question of attempt()?.questions ?? []; track question.questionId) {
             <fieldset>
               <legend>
-                Questão {{ question.position + 1 }} ({{ question.points }} ponto(s)) —
+                Questão {{ question.position + 1 }} ({{ question.points }}
+                {{ question.points === 1 ? 'ponto' : 'pontos' }}) —
                 {{ questionTypeLabel(question.type) }}
               </legend>
               <p>{{ question.statement }}</p>

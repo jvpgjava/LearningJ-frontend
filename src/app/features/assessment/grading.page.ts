@@ -60,7 +60,10 @@ import { formatDateTimePtBr } from '../../shared/format-date';
       <form (ngSubmit)="saveGrade()" aria-label="Correção manual">
         @for (question of attempt()?.questions ?? []; track question.questionId) {
           <fieldset>
-            <legend>Questão {{ question.position + 1 }} ({{ question.points }} ponto(s))</legend>
+            <legend>
+              Questão {{ question.position + 1 }} ({{ question.points }}
+              {{ question.points === 1 ? 'ponto' : 'pontos' }})
+            </legend>
             <p>{{ question.statement }}</p>
             <p>
               <strong>Resposta do aluno:</strong>

@@ -31,8 +31,8 @@ const DEMO_ROWS: readonly DemoCourse[] = [
   template: `
     <h1>Componentes da interface</h1>
     <p>
-      Demonstração dos componentes base da fundação (W01). Os dados da tabela são apenas exemplos
-      visuais; não há backend nesta fase.
+      Demonstração dos componentes base da interface no tema JJNex. Os dados da tabela são apenas
+      exemplos visuais.
     </p>
 
     <section aria-labelledby="titulo-formulario">
