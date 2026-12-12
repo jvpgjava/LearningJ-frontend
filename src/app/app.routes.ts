@@ -11,7 +11,6 @@ import {
   moderationGuard,
   themeManageGuard,
 } from './core/auth/auth.guard';
-import { HomePageComponent } from './features/home/home.page';
 
 export const routes: Routes = [
   {
@@ -20,7 +19,7 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: HomePageComponent,
+        loadComponent: () => import('./features/home/home.page').then((m) => m.HomePageComponent),
         title: 'LearningJ — Plataforma educacional aberta',
       },
       {

@@ -16,9 +16,9 @@ function lazyRoutes(list: readonly Route[]): Route[] {
 }
 
 describe('app.routes (lazy loading W05/W10)', () => {
-  it('todas as páginas exceto home/layouts são lazy-loaded e resolvem o componente certo', async () => {
+  it('todas as páginas exceto layouts são lazy-loaded e resolvem o componente certo', async () => {
     const lazy = lazyRoutes(routes);
-    expect(lazy.length).toBe(44);
+    expect(lazy.length).toBe(45);
     const resolved = await Promise.all(
       lazy.map(async (route) => {
         const component = (await route.loadComponent!()) as unknown as { name: string };
@@ -49,6 +49,7 @@ describe('app.routes (lazy loading W05/W10)', () => {
         'GamificationPageComponent',
         'AppearancePageComponent',
         'ThemesAdminPageComponent',
+        'HomePageComponent',
         'DemoPageComponent',
         'LoginPageComponent',
         'CatalogPageComponent',
