@@ -13,8 +13,11 @@ import { PATH_STATUS_LABELS } from '../education/data-access/assessment.models';
   imports: [RouterLink, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Trilhas de aprendizagem</h1>
-    <p class="lead">Sequências guiadas para sair do zero e chegar a um projeto completo.</p>
+    <div class="page-head">
+      <p class="eyebrow">Aprenda em sequência</p>
+      <h1>Trilhas de aprendizagem</h1>
+      <p class="lead">Sequências guiadas para sair do zero e chegar a um projeto completo.</p>
+    </div>
 
     @if (loading()) {
       <app-skeleton [lines]="4" />
@@ -24,11 +27,15 @@ import { PATH_STATUS_LABELS } from '../education/data-access/assessment.models';
         <button type="button" class="btn btn-secondary" (click)="load()">Tentar novamente</button>
       </p>
     } @else if (paths().length === 0) {
-      <p>Nenhuma trilha publicada.</p>
+      <div class="empty-state">
+        <h2>Nenhuma trilha publicada ainda</h2>
+        <p>Quando uma trilha for publicada, ela aparece aqui com a sequência completa de cursos.</p>
+        <a class="btn btn-primary" routerLink="/cursos">Explorar cursos</a>
+      </div>
     } @else {
       <ul class="card-grid">
         @for (path of paths(); track path.id) {
-          <li class="card path-card">
+          <li class="card card-hover path-card">
             <span class="badge badge-accent">{{ statusLabel(path.status) }}</span>
             <h2>
               <a [routerLink]="['/trilhas', path.id]">{{ path.title }}</a>
@@ -43,12 +50,6 @@ import { PATH_STATUS_LABELS } from '../education/data-access/assessment.models';
     }
   `,
   styles: `
-    .lead {
-      max-width: 44rem;
-      color: var(--color-text-muted);
-      font-size: 1.08rem;
-    }
-
     .path-card {
       display: flex;
       flex-direction: column;
@@ -62,6 +63,7 @@ import { PATH_STATUS_LABELS } from '../education/data-access/assessment.models';
     }
 
     .path-card h2 a {
+      color: var(--color-text);
       text-decoration: none;
     }
 

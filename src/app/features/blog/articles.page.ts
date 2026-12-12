@@ -14,7 +14,11 @@ import { formatDatePtBr } from '../../shared/format-date';
   imports: [FormsModule, RouterLink, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Artigos</h1>
+    <div class="page-head">
+      <p class="eyebrow">Blog da comunidade</p>
+      <h1>Artigos</h1>
+      <p class="lead">Tutoriais, pesquisas e relatos de quem estuda e ensina na LearningJ.</p>
+    </div>
     <form (ngSubmit)="searchTag()" aria-label="Filtrar artigos por tag">
       <label>
         Tag
@@ -29,11 +33,14 @@ import { formatDatePtBr } from '../../shared/format-date';
       <p class="notice-error" role="alert">{{ error() }}</p>
       <button type="button" class="btn btn-secondary" (click)="load(true)">Tentar novamente</button>
     } @else if (articles().length === 0) {
-      <p>Nenhum artigo publicado ainda.</p>
+      <div class="empty-state">
+        <h2>Nenhum artigo publicado ainda</h2>
+        <p>Os primeiros artigos da comunidade vão aparecer aqui.</p>
+      </div>
     } @else {
       <ul class="card-grid articles">
         @for (article of articles(); track article.id) {
-          <li class="card article-card">
+          <li class="card card-hover article-card">
             <h2>
               <a [routerLink]="['/artigos', article.slug]">{{ article.title }}</a>
             </h2>
@@ -80,6 +87,8 @@ import { formatDatePtBr } from '../../shared/format-date';
     .article-card {
       display: flex;
       flex-direction: column;
+      height: 100%;
+      border-top: 4px solid var(--color-primary);
     }
 
     .article-card h2 {
@@ -88,6 +97,7 @@ import { formatDatePtBr } from '../../shared/format-date';
     }
 
     .article-card h2 a {
+      color: var(--color-text);
       text-decoration: none;
     }
 

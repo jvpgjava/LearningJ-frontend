@@ -447,53 +447,6 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
         padding-bottom: 0.25rem;
       }
 
-      .notifications-link {
-        position: relative;
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.5rem;
-        height: 2.5rem;
-        border: 1px solid var(--color-border-strong);
-        border-radius: var(--radius-pill);
-        background: var(--color-surface-raised);
-        color: var(--color-text);
-        text-decoration: none;
-        font-size: 1.05rem;
-      }
-
-      .notifications-link:hover,
-      .notifications-link.active {
-        border-color: var(--color-primary);
-        color: var(--color-primary-hover);
-      }
-
-      .unread-badge {
-        position: absolute;
-        top: -0.35rem;
-        right: -0.35rem;
-        min-width: 1.25rem;
-        padding: 0.05rem 0.3rem;
-        border-radius: var(--radius-pill);
-        background: var(--color-primary);
-        color: var(--color-on-primary);
-        font-size: 0.72rem;
-        font-weight: 800;
-        line-height: 1.3;
-        text-align: center;
-      }
-
-      .seasonal-banner {
-        margin: 0;
-        padding: 0.45rem 1rem;
-        border-bottom: 1px solid var(--color-border);
-        background: var(--color-surface);
-        color: var(--color-text-muted);
-        text-align: center;
-        font-size: 0.92rem;
-      }
-
       .more-menu {
         margin-left: auto;
       }

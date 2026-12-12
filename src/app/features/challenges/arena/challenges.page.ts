@@ -17,8 +17,13 @@ import { CHALLENGE_DIFFICULTY_LABELS } from '../data-access/challenge.models';
   imports: [RouterLink, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Code Arena</h1>
-    <p>Desafios de programação com testes públicos, dicas progressivas e submissões assíncronas.</p>
+    <div class="page-head">
+      <p class="eyebrow">Pratique programando</p>
+      <h1>Code Arena</h1>
+      <p class="lead">
+        Desafios de programação com testes públicos, dicas progressivas e submissões assíncronas.
+      </p>
+    </div>
 
     @if (loading()) {
       <app-skeleton [lines]="4" />
@@ -28,14 +33,18 @@ import { CHALLENGE_DIFFICULTY_LABELS } from '../data-access/challenge.models';
         <button type="button" class="btn btn-secondary" (click)="load()">Tentar novamente</button>
       </p>
     } @else if (challenges().length === 0) {
-      <p class="notice" role="note">
-        Nenhum desafio publicado ainda. A execução de código está desativada até o runner isolado
-        ser validado (gate R04); quando houver desafios, eles aparecem aqui.
-      </p>
+      <div class="empty-state" role="note">
+        <h2>Nenhum desafio publicado ainda</h2>
+        <p>
+          A execução de código está desativada até o runner isolado ser validado (gate R04); quando
+          houver desafios, eles aparecem aqui.
+        </p>
+        <a class="btn btn-primary" routerLink="/cursos">Estudar enquanto isso</a>
+      </div>
     } @else {
       <ul class="card-grid">
         @for (challenge of challenges(); track challenge.id) {
-          <li class="card challenge-card">
+          <li class="card card-hover challenge-card">
             <div class="card-top">
               <span class="badge badge-accent">{{ difficultyLabel(challenge) }}</span>
               @if (!challenge.executionEnabled) {
@@ -87,6 +96,7 @@ import { CHALLENGE_DIFFICULTY_LABELS } from '../data-access/challenge.models';
     }
 
     .challenge-card h2 a {
+      color: var(--color-text);
       text-decoration: none;
     }
 

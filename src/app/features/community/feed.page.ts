@@ -22,7 +22,11 @@ import {
   imports: [FormsModule, RouterLink, PostCardComponent, SkeletonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Comunidade</h1>
+    <div class="page-head">
+      <p class="eyebrow">Aprenda junto</p>
+      <h1>Comunidade</h1>
+      <p class="lead">Compartilhe o que você está estudando e aprenda com outras pessoas.</p>
+    </div>
     <nav class="subnav" aria-label="Seções da comunidade">
       <a routerLink="/artigos">Artigos</a>
       <a routerLink="/app/grupos">Grupos de estudo</a>

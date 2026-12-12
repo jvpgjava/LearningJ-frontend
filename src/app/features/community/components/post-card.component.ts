@@ -23,6 +23,7 @@ import { formatDateTimePtBr } from '../../../shared/format-date';
   template: `
     <article class="post">
       <header>
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
         <a [routerLink]="['/usuarios', post().authorId]">{{ post().authorDisplayName }}</a>
         <span class="muted">
           · {{ formatDateTime(post().createdAt) }} · {{ visibilityLabel() }}</span
@@ -162,13 +163,30 @@ import { formatDateTimePtBr } from '../../../shared/format-date';
       padding: 1.25rem;
       margin-bottom: 1rem;
       border: 1px solid var(--color-border);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-md);
       background: var(--color-surface-raised);
-      box-shadow: var(--shadow-md);
+      box-shadow: var(--shadow-card);
     }
 
     .post header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.55rem;
       margin-bottom: 0.75rem;
+    }
+
+    .avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: var(--gradient-brand);
+      color: var(--color-on-primary);
+      font-weight: 800;
+      font-size: 0.9rem;
     }
 
     .post header a {
@@ -263,6 +281,14 @@ export class PostCardComponent {
 
   isOwn(): boolean {
     return this.currentUserId() !== null && this.post().authorId === this.currentUserId();
+  }
+
+  initials(): string {
+    return this.post()
+      .authorDisplayName.split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toUpperCase())
+      .join('');
   }
 
   visibilityLabel(): string {

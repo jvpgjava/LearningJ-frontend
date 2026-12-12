@@ -1,9 +1,16 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { problemMessage } from '../../core/http/problem-details';
 import { ToastService } from '../../core/toast/toast.service';
-import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
+import { CourseCoverComponent } from '../../shared/ui/course-card/course-cover.component';
 import type { Enrollment } from '../education/data-access/education.models';
 import { ENROLLMENT_STATUS_LABELS } from '../education/data-access/education.models';
 import { LearningApiService } from '../education/data-access/learning-api.service';
@@ -11,13 +18,25 @@ import { formatDateTimePtBr } from '../../shared/format-date';
 
 @Component({
   selector: 'app-my-courses-page',
-  imports: [RouterLink, SkeletonComponent],
+  imports: [RouterLink, CourseCoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h1>Meus cursos</h1>
+    <div class="page-head">
+      <p class="eyebrow">Sua aprendizagem</p>
+      <h1>Meus cursos</h1>
+      <p class="lead">Retome de onde parou e acompanhe seu progresso em cada curso.</p>
+    </div>
 
     @if (loading()) {
-      <app-skeleton [lines]="4" />
+      <div class="enrollment-grid" aria-label="Carregando seus cursos">
+        @for (item of [1, 2, 3]; track item) {
+          <div class="skeleton-card">
+            <div class="skeleton-block skeleton-cover"></div>
+            <div class="skeleton-block skeleton-line"></div>
+            <div class="skeleton-block skeleton-line short"></div>
+          </div>
+        }
+      </div>
     } @else if (error()) {
       <p class="notice notice-error" role="alert">{{ error() }}</p>
       <p>
@@ -26,95 +45,205 @@ import { formatDateTimePtBr } from '../../shared/format-date';
         </button>
       </p>
     } @else if (enrollments().length === 0) {
-      <p>Você ainda não está matriculado em nenhum curso.</p>
-      <p>
+      <div class="empty-state">
+        <h2>Sua jornada começa com o primeiro curso</h2>
+        <p>
+          Você ainda não está matriculado em nenhum curso. Explore o catálogo gratuito e escolha por
+          onde começar.
+        </p>
         <a class="btn btn-primary" routerLink="/cursos">Explorar o catálogo</a>
-      </p>
+      </div>
     } @else {
-      <ul class="enrollment-list">
-        @for (enrollment of enrollments(); track enrollment.courseId) {
-          <li>
-            <article>
-              <h2>{{ enrollment.courseTitle }}</h2>
-              <p class="meta">
-                {{ statusLabel(enrollment.status) }} · Progresso: {{ enrollment.progressPercent }}%
-              </p>
-              @if (enrollment.completedAt) {
-                <p class="meta">Concluído em {{ formatDateTime(enrollment.completedAt) }}</p>
-              }
-              <p>
-                @if (enrollment.status !== 'CANCELLED') {
-                  @if (enrollment.lastLessonId) {
-                    <a
-                      class="btn btn-primary"
-                      [routerLink]="[
-                        '/app/estudar',
-                        enrollment.courseSlug,
-                        enrollment.lastLessonId,
-                      ]"
-                    >
-                      {{ enrollment.status === 'COMPLETED' ? 'Revisar curso' : 'Continuar' }}
-                    </a>
-                  } @else {
-                    <a class="btn btn-primary" [routerLink]="['/cursos', enrollment.courseSlug]">
-                      Começar curso
-                    </a>
-                  }
-                  <button
-                    type="button"
-                    class="btn btn-danger"
-                    [disabled]="cancellingCourseId() === enrollment.courseId"
-                    (click)="cancelEnrollment(enrollment.courseId)"
-                  >
-                    Cancelar matrícula
-                  </button>
-                }
-              </p>
-            </article>
-          </li>
-        }
+      <ul class="chip-row filters" aria-label="Filtrar meus cursos">
+        <li>
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-current]="filter() === 'ALL'"
+            (click)="filter.set('ALL')"
+          >
+            Todos ({{ enrollments().length }})
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-current]="filter() === 'ACTIVE'"
+            (click)="filter.set('ACTIVE')"
+          >
+            Em andamento ({{ countByStatus('ACTIVE') }})
+          </button>
+        </li>
+        <li>
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-current]="filter() === 'COMPLETED'"
+            (click)="filter.set('COMPLETED')"
+          >
+            Concluídos ({{ countByStatus('COMPLETED') }})
+          </button>
+        </li>
       </ul>
+
+      @if (visibleEnrollments().length === 0) {
+        <div class="empty-state">
+          <h2>Nada por aqui neste filtro</h2>
+          <p>Nenhum curso com esse status por enquanto.</p>
+        </div>
+      } @else {
+        <ul class="enrollment-grid">
+          @for (enrollment of visibleEnrollments(); track enrollment.courseId) {
+            <li>
+              <article class="enrollment-card">
+                <app-course-cover
+                  [title]="enrollment.courseTitle"
+                  [slug]="enrollment.courseSlug"
+                  [badge]="statusLabel(enrollment.status)"
+                />
+                <div class="body">
+                  <h2>
+                    <a [routerLink]="['/cursos', enrollment.courseSlug]">{{
+                      enrollment.courseTitle
+                    }}</a>
+                  </h2>
+                  <p class="meta">
+                    {{ statusLabel(enrollment.status) }} · Progresso:
+                    {{ enrollment.progressPercent }}%
+                  </p>
+                  <div
+                    class="progress-track"
+                    role="progressbar"
+                    [attr.aria-label]="'Progresso em ' + enrollment.courseTitle"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [attr.aria-valuenow]="enrollment.progressPercent"
+                  >
+                    <div class="progress-fill" [style.width.%]="enrollment.progressPercent"></div>
+                  </div>
+                  @if (enrollment.completedAt) {
+                    <p class="meta">Concluído em {{ formatDateTime(enrollment.completedAt) }}</p>
+                  }
+                  @if (enrollment.status !== 'CANCELLED') {
+                    <div class="actions">
+                      @if (enrollment.lastLessonId) {
+                        <a
+                          class="btn btn-primary"
+                          [routerLink]="[
+                            '/app/estudar',
+                            enrollment.courseSlug,
+                            enrollment.lastLessonId,
+                          ]"
+                        >
+                          {{ enrollment.status === 'COMPLETED' ? 'Revisar curso' : 'Continuar' }}
+                        </a>
+                      } @else {
+                        <a
+                          class="btn btn-primary"
+                          [routerLink]="['/cursos', enrollment.courseSlug]"
+                        >
+                          Começar curso
+                        </a>
+                      }
+                      <button
+                        type="button"
+                        class="btn btn-ghost cancel"
+                        [disabled]="cancellingCourseId() === enrollment.courseId"
+                        (click)="cancelEnrollment(enrollment.courseId)"
+                      >
+                        Cancelar matrícula
+                      </button>
+                    </div>
+                  }
+                </div>
+              </article>
+            </li>
+          }
+        </ul>
+      }
     }
   `,
   styles: `
-    .enrollment-list {
-      list-style: none;
-      margin: 1rem 0;
-      padding: 0;
-      display: grid;
-      gap: 1rem;
+    .filters {
+      margin-bottom: 1.5rem;
     }
-
-    .enrollment-list article {
-      padding: 1rem;
+    button.chip {
+      font: inherit;
+    }
+    .enrollment-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+      gap: 1.1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .enrollment-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-md);
       background: var(--color-surface-raised);
+      transition:
+        transform var(--motion-duration) var(--motion-easing),
+        box-shadow var(--motion-duration) var(--motion-easing),
+        border-color var(--motion-duration) var(--motion-easing);
     }
-
-    .enrollment-list h2 {
-      margin: 0 0 0.5rem;
-      font-size: 1.125rem;
+    .enrollment-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-lg);
     }
-
+    .body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 1rem 1.1rem 1.15rem;
+    }
+    .body h2 {
+      margin: 0;
+      font-size: 1.12rem;
+      line-height: 1.35;
+    }
+    .body h2 a {
+      color: var(--color-text);
+      text-decoration: none;
+    }
+    .body h2 a:hover {
+      color: var(--color-primary-hover);
+    }
     .meta {
-      color: var(--color-text-muted);
-      font-size: 0.875rem;
+      margin: 0;
     }
-
-    .notice {
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 0.6rem;
     }
-
-    .notice-error {
-      background: var(--color-danger-bg);
+    .actions .btn-primary {
+      flex: 1;
+    }
+    .cancel {
       color: var(--color-danger);
     }
-
-    .btn + .btn {
-      margin-left: 0.5rem;
+    .skeleton-cover {
+      aspect-ratio: 16 / 9;
+    }
+    .skeleton-line {
+      height: 1rem;
+      margin: 0.9rem 1rem 0;
+      border-radius: var(--radius-sm);
+    }
+    .skeleton-line.short {
+      width: 55%;
+      margin-bottom: 1.1rem;
     }
   `,
 })
@@ -127,6 +256,17 @@ export class MyCoursesPageComponent implements OnInit {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly cancellingCourseId = signal<string | null>(null);
+  readonly filter = signal<'ALL' | Enrollment['status']>('ALL');
+
+  readonly visibleEnrollments = computed(() =>
+    this.filter() === 'ALL'
+      ? this.enrollments()
+      : this.enrollments().filter((item) => item.status === this.filter()),
+  );
+
+  countByStatus(status: Enrollment['status']): number {
+    return this.enrollments().filter((item) => item.status === status).length;
+  }
 
   ngOnInit(): void {
     this.loadEnrollments();
