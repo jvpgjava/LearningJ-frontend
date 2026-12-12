@@ -43,7 +43,7 @@ Organizar cada feature em pages/components/data-access/models; evitar serviço g
 - [x] **W07 — Code Arena:** catálogo/detalhe em `/app/desafios`, enunciado/exemplos/testes públicos/limites, dicas progressivas e dica/revisão de IA, histórico de submissões, gestão em `/creator/desafios` (`challenge:manage`) com ai-drafts. Editor: textarea acessível (Tab, contador de bytes) — Monaco adiado por peso da dependência/budget, decisão registrada no componente; nenhum caso oculto no JS e nenhum código executado no cliente. Aceite: com `executionEnabled=false` submeter fica desabilitado com explicação e validar/publicar exibem 503/409 honestos. Concluída em 12/12/2026 — ver "Status comprovado — W07".
 - [x] **W08 — Social/blog:** feed por cursor em `/app/comunidade` (criar/editar/remover post texto/código, compartilhar curso/certificado com opt-in, comentários, reações, salvar), perfil público `/usuarios/:userId` (seguir/bloquear/silenciar, editar meu perfil), blog público `/artigos` + `/artigos/:slug` com SEO do DTO, editor em `/creator/artigos` (coautoria, revisão editorial, agendamento UTC), fila `/admin/revisao-editorial` e moderação `/admin/moderacao` (`content:moderate`), grupos/fórum `/app/grupos` + `/app/topicos/:id` (solução aceita, busca, privado 404), denúncias e recurso em `/app/moderacao`. Markdown/LaTeX renderizados sem `innerHTML` (parser próprio para tokens Angular; XSS persistido/refletido testado). Sem SSR nesta aplicação — SEO aplicado no cliente e conteúdo privado nunca passa pela rota pública. Imagens em post e mensagens privadas não existem no backend e não foram inventadas. Concluída em 12/12/2026 — ver "Status comprovado — W08".
 - [x] **W09 — Temas e notificações:** editor admin de tokens tipados com preview, JSON import/export, agendamento, rollback, preferências, gamificação e notificações. Aceite: tokens inválidos/fonte/URL não autorizada rejeitados, tema ativo via contrato comum, respeitar contraste e reduced motion. Concluída em 12/12/2026 — ver "Status comprovado — W09" ao final deste README.
-- [ ] **W10 — Qualidade e release:** performance, budgets, bundle analyzer, acessibilidade axe/Playwright, E2E jornadas aluno/criador/admin, SCA/secret scan, cache público e SSR quando habilitado; pipeline Jenkins. Aceite: metas do README raiz, build produção e testes reais.
+- [x] **W10 — Qualidade e release:** performance, budgets, bundle analyzer, acessibilidade axe/Playwright, E2E jornadas aluno/criador/admin, SCA/secret scan, cache público e SSR quando habilitado; pipeline Jenkins. Aceite: metas do README raiz, build produção e testes reais. Concluída em 12/12/2026 — ver "Status comprovado — W10" ao final deste README. SSR não implementado (decisão registrada: sem base, custo/risco sem deploy real); cobertura de funções/branches segue abaixo da meta.
 
 ## Testes e comandos planejados
 
@@ -260,3 +260,25 @@ Medições reais (12/12/2026, nesta máquina):
   Redis/PostgreSQL reais continua pendente na máquina do João; execução de código
   segue desativada (gate R04 não aprovado); cobertura e bundle inicial abaixo das
   metas acima.
+
+## Status comprovado — W10 (12/12/2026)
+
+- Bundle inicial: 504,13 kB → **354,94 kB** (transferido 121,31 → 93,20 kB) com
+  lazy-load das 11 páginas eager restantes (44 rotas lazy; home/layouts eager).
+  Budget apertado: aviso 400 kB, erro 500 kB. `npm run analyze` gera
+  `dist/frontend/browser-stats.json`. Tema JJNex e `inlineCritical=false`
+  preservados.
+- `npm test` — 443 testes, 443 passaram. Cobertura: linhas 86,06% (meta 85%),
+  statements 83,60%, funções 69,70%, branches 71,52% (metas 85/85/80 ainda não
+  atingidas; specs novos cobrem grupos/tópico/perfil público/artigos/minha
+  moderação/post-card, que estavam em ~0–33%).
+- `npm run e2e` — 129 passaram, 1 ignorado por design (desktop + mobile),
+  incluindo axe WCAG 2.1 A/AA sem violações em 7 rotas principais e jornadas
+  encadeadas aluno/criador/admin com mocks de contrato.
+- SCA: `npm audit` bloqueado na VM (403 policy do registry) — gate configurado
+  no Jenkins (`npm run audit`); secret scan por grep sem achados; ESLint 10.17.0;
+  TypeScript 7 fora da matriz Angular 22, não atualizado.
+- `Jenkinsfile` na raiz como artefato revisável (deploy comentado, TODO de
+  host/domínio/TLS). Cache público documentado no README raiz (assets com hash
+  immutable, `index.html` no-cache, `/api` e `/bff` no-store). SSR adiado com
+  justificativa registrada. Validação viva e deploy dependem do João.

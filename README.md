@@ -29,7 +29,7 @@ que o aluno descobre o que estudar, o criador publica o que sabe e a administra�
 cuida de quem pode fazer o quê — tudo sobre os contratos reais do backend, sem dado
 mockado fingindo ser sucesso.
 
-Até a fase **W09** (concluída em 12/12/2026, junto da F07 do backend), a web já entrega
+Até a fase **W10** (concluída em 12/12/2026, junto da F08 do backend), a web já entrega
 catálogo público, estudo com progresso e notas, avaliações com timer do servidor,
 trilhas com projetos, certificados com verificação pública, Creator Studio completo,
 painel de administração de acessos, o tutor contextual de IA com streaming, fontes
@@ -121,10 +121,13 @@ fallback quando o tema está inválido ou indisponível.
 ### Angular standalone, Signals e rotas lazy
 
 Componentes standalone com TypeScript estrito, Signals para estado de interface e
-RxJS para fluxos assíncronos. As rotas mais pesadas (avaliações, trilhas, certificados)
-são lazy-loaded com `loadComponent` (33 rotas lazy na W09). O bundle inicial mediu
-504,13 kB (121,31 kB transferidos) na W09 — 4,13 kB acima do budget de aviso de
-500 kB, registrado como pendência de otimização.
+RxJS para fluxos assíncronos. Todas as páginas exceto a home e os layouts são
+lazy-loaded com `loadComponent` (44 rotas lazy na W10). Na W10 as 11 páginas que
+ainda eram eager (login, catálogo, detalhe, perfil, estudo, creator, admin de
+acessos, componentes) viraram lazy e o bundle inicial caiu de 504,13 kB
+(121,31 kB transferidos) para **354,94 kB (93,20 kB transferidos)**; o budget foi
+apertado para aviso em 400 kB e erro em 500 kB para travar o ganho. Análise de
+bundle: `npm run analyze` (gera `dist/frontend/browser-stats.json`).
 
 ### Sessão BFF: nenhum token no JavaScript
 
@@ -165,10 +168,54 @@ contraste WCAG 2.2 AA verificado em todos os pares de cores dos tokens.
 
 Vitest 5 para unitários com cobertura (meta 85% linhas/statements/funções, 80%
 branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição do
-W09 (12/12/2026): **433 testes unitários** passando, cobertura
-de linhas de 81,13%, statements de 78,88%, funções de 64,24% e branches de 68,74%
-(abaixo das metas, registradas em `apps/web/README.md`) e **109 testes E2E** passando (1 ignorado por
-design, pois o menu móvel só existe no viewport móvel), além de lint limpo.
+W10 (12/12/2026): **443 testes unitários** passando, cobertura de linhas de
+**86,06%** (meta atingida), statements de 83,60%, funções de 69,70% e branches de
+71,52% (estas três ainda abaixo das metas — registradas sem maquiagem) e **129
+testes E2E** passando (1 ignorado por design, pois o menu móvel só existe no
+viewport móvel), incluindo axe (WCAG 2.1 A/AA, zero violações) nas rotas
+principais e jornadas encadeadas de aluno, criador e admin, além de lint limpo.
+
+### Qualidade e release (W10)
+
+- **Acessibilidade:** `@axe-core/playwright` roda em `e2e/a11y.spec.ts` sobre
+  home, login, catálogo, componentes, meus cursos, Creator Studio e painel de
+  acessos — zero violações WCAG A/AA na medição de 12/12/2026 (desktop e mobile).
+- **SCA/segredos:** `npm run audit` (`npm audit --audit-level=high`) é gate no
+  Jenkins; na VM de desenvolvimento o endpoint de auditoria do registry respondeu
+  403 por policy, então o resultado real depende do ambiente do João/Jenkins.
+  Grep de segredos em `src`/`e2e`: nenhum achado; `localStorage` guarda só a
+  preferência de tema. Dependências: ESLint atualizado para 10.17.0; TypeScript 7
+  ficou de fora (major fora da matriz do Angular 22).
+- **Pipeline:** `Jenkinsfile` na raiz (checkout, `npm ci`, lint/formato,
+  unitários+cobertura, SCA+secret scan, build com budgets, E2E+axe, artefatos).
+  Deploy está comentado com TODO explícitos — não há host/domínio provisionado.
+- **Cache público (Nginx, quando houver host):** assets com hash são imutáveis;
+  `index.html` nunca é cacheado; API/BFF nunca passam por cache público.
+
+```nginx
+location / {
+    try_files $uri $uri/ /index.html;
+    add_header Cache-Control "no-cache";
+}
+location ~* \.(js|css|woff2?|svg|png|jpg|webp)$ {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+location ~ ^/(api|bff)/ {
+    add_header Cache-Control "no-store";
+    proxy_pass http://127.0.0.1:8080; # TODO(João): gateway real
+}
+```
+
+- **SSR — decisão registrada:** não implementado. Não há base de SSR no projeto e
+  criá-la do zero (servidor Node, hydration, cache de páginas públicas sem vazar
+  dado privado) tem custo/risco que não se paga sem domínio e tráfego reais; o
+  catálogo/blog seguem SPA com SEO no cliente. Reavaliar quando houver deploy.
+- **Checklist de release web:** ✅ build de produção dentro do budget, testes
+  unitários/E2E/axe verdes, lint/formato limpos, sem segredos no bundle, pipeline
+  revisável. ⏳ depende do João: domínio + TLS + host/Nginx, Jenkins provisionado,
+  `npm audit` em rede sem policy, validação viva ponta a ponta contra o backend
+  real e decisão de SSR pós-deploy. **Não é "pronto para produção" até a
+  validação viva.**
 
 ## Perfis de Acesso
 
@@ -185,18 +232,18 @@ feita pelo backend (Identity) e pode ser revogada a qualquer momento no painel a
 
 ## Roadmap e status
 
-| Fase | Escopo                                                                                                                                 | Status                                                                                                                                              |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| W01  | Fundação e UI: layouts, tokens, tema, componentes base                                                                                 | ✅ Concluída em 11/12/2026                                                                                                                          |
-| W02  | Autenticação BFF, perfil, pedidos de criador, admin de acessos                                                                         | ✅ Concluída em 11/12/2026 (contratos confirmados na F01.1)                                                                                         |
-| W03  | Catálogo público e Creator Studio                                                                                                      | ✅ Concluída em 11/12/2026                                                                                                                          |
-| W04  | Aprendizagem: matrícula, progresso, notas, favoritos                                                                                   | ✅ Concluída em 11/12/2026                                                                                                                          |
-| W05  | Avaliações, trilhas, projetos e certificados                                                                                           | ✅ Concluída em 11/12/2026                                                                                                                          |
-| W06  | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA)                                                    | ✅ Concluída em 12/12/2026                                                                                                                          |
-| W07  | Code Arena + autoria com IA (geração/revisão/importação, desafios, dicas, gestão)                                                      | ✅ Concluída em 12/12/2026 — execução desativada até o gate R04; Monaco adiado (editor acessível)                                                   |
-| W08  | Social/blog: feed, perfis, artigos com revisão editorial, grupos/fórum, moderação                                                      | ✅ Concluída em 12/12/2026 — sem SSR (SEO no cliente), LaTeX como texto seguro, sem imagens em post nem mensagens privadas (não existem no backend) |
-| W09  | Temas/notificações/gamificação: tema ativo validado, editor admin de tokens, central de notificações, XP/medalhas/metas/ranking opt-in | ✅ Concluída em 12/12/2026 — validação viva com backend real pendente                                                                               |
-| W10  | Qualidade e release                                                                                                                    | 📋 Planejada na especificação                                                                                                                       |
+| Fase | Escopo                                                                                                                                 | Status                                                                                                                                                                             |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| W01  | Fundação e UI: layouts, tokens, tema, componentes base                                                                                 | ✅ Concluída em 11/12/2026                                                                                                                                                         |
+| W02  | Autenticação BFF, perfil, pedidos de criador, admin de acessos                                                                         | ✅ Concluída em 11/12/2026 (contratos confirmados na F01.1)                                                                                                                        |
+| W03  | Catálogo público e Creator Studio                                                                                                      | ✅ Concluída em 11/12/2026                                                                                                                                                         |
+| W04  | Aprendizagem: matrícula, progresso, notas, favoritos                                                                                   | ✅ Concluída em 11/12/2026                                                                                                                                                         |
+| W05  | Avaliações, trilhas, projetos e certificados                                                                                           | ✅ Concluída em 11/12/2026                                                                                                                                                         |
+| W06  | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA)                                                    | ✅ Concluída em 12/12/2026                                                                                                                                                         |
+| W07  | Code Arena + autoria com IA (geração/revisão/importação, desafios, dicas, gestão)                                                      | ✅ Concluída em 12/12/2026 — execução desativada até o gate R04; Monaco adiado (editor acessível)                                                                                  |
+| W08  | Social/blog: feed, perfis, artigos com revisão editorial, grupos/fórum, moderação                                                      | ✅ Concluída em 12/12/2026 — sem SSR (SEO no cliente), LaTeX como texto seguro, sem imagens em post nem mensagens privadas (não existem no backend)                                |
+| W09  | Temas/notificações/gamificação: tema ativo validado, editor admin de tokens, central de notificações, XP/medalhas/metas/ranking opt-in | ✅ Concluída em 12/12/2026 — validação viva com backend real pendente                                                                                                              |
+| W10  | Qualidade e release: bundle/budgets, axe, jornadas E2E, SCA/secret scan, cache, Jenkinsfile                                            | ✅ Concluída em 12/12/2026 — bundle inicial 354,94 kB; cobertura de linhas 86,06% (funções/branches abaixo da meta); sem SSR (decisão registrada); deploy/validação viva pendentes |
 
 Pendências conhecidas, registradas com honestidade: as rotas do gateway da F05
 (`creator/challenges`, `creator/ai-drafts`, `ai/generations`, `ai/code-arena`)
@@ -229,12 +276,14 @@ rodando** (gateway, Keycloak, Redis e PostgreSQL — ver o
 interface abre, mas as telas mostram os erros de conexão como eles são.
 
 ```bash
-npm test                  # Vitest (433 testes)
+npm test                  # Vitest (443 testes)
 npm run test:coverage     # Vitest com cobertura
 npm run e2e               # Playwright (Chromium desktop + mobile)
 npm run lint              # ESLint
 npm run format:check      # Prettier
 npm run build:prod        # build de produção
+npm run analyze           # build + stats de bundle
+npm run audit             # SCA (npm audit, gate alto)
 ```
 
 O Playwright precisa do navegador instalado uma vez: `npx playwright install chromium`.
