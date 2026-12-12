@@ -162,6 +162,12 @@ import {
     }
   `,
   styles: `
+    :host {
+      display: block;
+      max-width: 58rem;
+      margin: 0 auto;
+    }
+
     .subnav {
       display: flex;
       flex-wrap: wrap;

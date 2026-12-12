@@ -586,6 +586,8 @@ import type { Category, CourseSummary } from '../education/data-access/education
     }
     .article-card {
       position: relative;
+      display: flex;
+      flex-direction: column;
       height: 100%;
       padding: 1.3rem;
       border: 1px solid var(--color-border);
@@ -631,7 +633,8 @@ import type { Category, CourseSummary } from '../education/data-access/education
       overflow: hidden;
     }
     .article-license {
-      margin: 0;
+      margin: auto 0 0;
+      padding-top: 0.75rem;
       color: var(--color-text-muted);
       font-size: 0.8rem;
     }

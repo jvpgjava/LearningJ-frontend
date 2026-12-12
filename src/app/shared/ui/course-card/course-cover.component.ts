@@ -136,15 +136,12 @@ export class CourseCoverComponent {
   readonly variant = computed(() => hash(this.slug() || this.title()) % 6);
 
   readonly monogram = computed(() => {
-    const words = this.title()
-      .replace(/[^\p{L}\p{N} ]/gu, ' ')
-      .split(/\s+/)
-      .filter((word) => word.length > 2);
-    const letters = (words.length ? words : [this.title()])
-      .slice(0, 2)
-      .map((word) => word.charAt(0).toUpperCase())
-      .join('');
-    return letters || 'LJ';
+    const word =
+      this.title()
+        .replace(/[^\p{L}\p{N} ]/gu, ' ')
+        .split(/\s+/)
+        .find((part) => part.length > 1) ?? 'LJ';
+    return word.charAt(0).toUpperCase() + word.slice(1, 2).toLowerCase();
   });
 
   readonly glyph = computed(() => {

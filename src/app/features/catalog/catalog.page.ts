@@ -284,6 +284,7 @@ const LEVELS: readonly { value: CourseLevel | ''; label: string }[] = [
       gap: 0.6rem;
       margin-left: auto;
       font-weight: 600;
+      white-space: nowrap;
     }
     .filters-toggle {
       display: none;

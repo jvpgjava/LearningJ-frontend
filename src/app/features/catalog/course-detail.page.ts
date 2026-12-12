@@ -48,39 +48,38 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
         <span aria-current="page">{{ course()?.title }}</span>
       </nav>
 
-      <div class="detail-layout">
-        <article class="detail-main">
-          <header class="course-hero">
-            <h1>{{ course()?.title }}</h1>
-            @if (course()?.description) {
-              <p class="lead">{{ course()?.description }}</p>
+      <article class="detail-layout">
+        <header class="course-hero">
+          <h1>{{ course()?.title }}</h1>
+          @if (course()?.description) {
+            <p class="lead">{{ course()?.description }}</p>
+          }
+          <p class="meta-row">
+            <span class="badge badge-accent">Gratuito</span>
+            @if (course()?.level) {
+              <span class="badge">{{ levelLabel(course()!.level!) }}</span>
             }
-            <p class="meta-row">
-              <span class="badge badge-accent">Gratuito</span>
-              @if (course()?.level) {
-                <span class="badge">{{ levelLabel(course()!.level!) }}</span>
-              }
-              @if (course()?.workloadHours !== null && course()?.workloadHours !== undefined) {
-                <span class="badge">{{ course()?.workloadHours }}h de carga horária</span>
-              }
-              @if (moduleCount() > 0) {
-                <span class="badge">
-                  {{ moduleCount() }} {{ moduleCount() === 1 ? 'módulo' : 'módulos' }} ·
-                  {{ lessonCount() }} {{ lessonCount() === 1 ? 'aula' : 'aulas' }}
-                </span>
+            @if (course()?.workloadHours !== null && course()?.workloadHours !== undefined) {
+              <span class="badge">{{ course()?.workloadHours }}h de carga horária</span>
+            }
+            @if (moduleCount() > 0) {
+              <span class="badge">
+                {{ moduleCount() }} {{ moduleCount() === 1 ? 'módulo' : 'módulos' }} ·
+                {{ lessonCount() }} {{ lessonCount() === 1 ? 'aula' : 'aulas' }}
+              </span>
+            }
+          </p>
+          @if ((course()?.tags ?? []).length > 0) {
+            <p class="meta-row" aria-label="Tags do curso">
+              @for (tag of course()?.tags ?? []; track tag.id) {
+                <a class="badge tag-link" routerLink="/cursos" [queryParams]="{ tag: tag.slug }">
+                  {{ tag.name }}
+                </a>
               }
             </p>
-            @if ((course()?.tags ?? []).length > 0) {
-              <p class="meta-row" aria-label="Tags do curso">
-                @for (tag of course()?.tags ?? []; track tag.id) {
-                  <a class="badge tag-link" routerLink="/cursos" [queryParams]="{ tag: tag.slug }">
-                    {{ tag.name }}
-                  </a>
-                }
-              </p>
-            }
-          </header>
-
+          }
+        </header>
+        <div class="detail-main">
           @if ((course()?.objectives ?? []).length > 0) {
             <section class="panel" aria-labelledby="titulo-objetivos">
               <h2 id="titulo-objetivos">O que você vai aprender</h2>
@@ -195,7 +194,7 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
               }
             </section>
           }
-        </article>
+        </div>
 
         <aside class="enroll-card" aria-labelledby="titulo-matricula">
           <app-course-cover
@@ -295,7 +294,7 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
             </ul>
           </div>
         </aside>
-      </div>
+      </article>
     }
   `,
   styles: `
@@ -318,8 +317,21 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
     .detail-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 22.5rem;
-      gap: 2.5rem;
+      grid-template-areas:
+        'hero aside'
+        'main aside';
+      column-gap: 2.5rem;
       align-items: start;
+    }
+    .course-hero {
+      grid-area: hero;
+    }
+    .detail-main {
+      grid-area: main;
+      min-width: 0;
+    }
+    .enroll-card {
+      grid-area: aside;
     }
     .course-hero {
       padding: clamp(1.5rem, 3.5vw, 2.5rem);
@@ -534,14 +546,14 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
     @media (max-width: 980px) {
       .detail-layout {
         grid-template-columns: 1fr;
+        grid-template-areas:
+          'hero'
+          'aside'
+          'main';
         gap: 1.75rem;
       }
       .enroll-card {
         position: static;
-        order: -1;
-      }
-      .detail-main {
-        order: 2;
       }
     }
   `,

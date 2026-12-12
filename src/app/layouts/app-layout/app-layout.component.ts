@@ -48,15 +48,6 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
           <nav aria-label="Navegação da área do aluno">
             <ul>
               <li>
-                <a
-                  routerLink="/app"
-                  routerLinkActive="active"
-                  [routerLinkActiveOptions]="{ exact: true }"
-                >
-                  Área do aluno
-                </a>
-              </li>
-              <li>
                 <a routerLink="/app/meus-cursos" routerLinkActive="active">Meus cursos</a>
               </li>
               <li>
@@ -67,9 +58,6 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
               </li>
               <li>
                 <a routerLink="/app/comunidade" routerLinkActive="active">Comunidade</a>
-              </li>
-              <li>
-                <a routerLink="/artigos" routerLinkActive="active">Artigos</a>
               </li>
             </ul>
           </nav>
@@ -140,6 +128,9 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
                 </li>
                 <li>
                   <a routerLink="/app/grupos" routerLinkActive="active">Grupos</a>
+                </li>
+                <li>
+                  <a routerLink="/artigos" routerLinkActive="active">Artigos</a>
                 </li>
                 <li>
                   <a routerLink="/creator/artigos" routerLinkActive="active">Meus artigos</a>
@@ -428,7 +419,7 @@ import { ThemeToggleComponent } from '../../shared/ui/theme-toggle/theme-toggle.
       padding: 2rem 1.5rem 4rem;
     }
 
-    @media (max-width: 1240px) {
+    @media (max-width: 1400px) {
       .header-search {
         display: none;
       }
