@@ -15,7 +15,9 @@ function parse(value: string | null | undefined): Date | null {
   if (!value) {
     return null;
   }
-  const date = new Date(value);
+  // Data sem hora (LocalDate do backend) não pode voltar um dia no fuso local.
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00Z` : value;
+  const date = new Date(normalized);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 

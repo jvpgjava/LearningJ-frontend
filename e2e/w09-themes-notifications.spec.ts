@@ -103,7 +103,7 @@ test('notificações: badge, lista, marcar lida e preferências', async ({ page 
   await expect(page.getByText('Nova seguidora')).toBeVisible();
   await expect(page.getByLabel(/Notificações, 2 não lidas/)).toBeVisible();
   await page.getByRole('button', { name: 'Marcar como lida' }).click();
-  await expect(page.getByText('Não lida')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Marcar como lida' })).toHaveCount(0);
   await expect(page.getByText('Preferências de notificação')).toBeVisible();
   await expect(page.getByText('sempre ativa').first()).toBeVisible();
 });
@@ -163,7 +163,7 @@ test('gamificação: XP, medalhas, meta e ranking opt-in', async ({ page }) => {
   await page.goto('/app/gamificacao');
   await expect(page.getByRole('heading', { name: 'Progresso e conquistas' })).toBeVisible();
   await expect(page.getByText('Primeiro curso')).toBeVisible();
-  await expect(page.getByText('Ana')).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Ana' })).toBeVisible();
   await page.getByLabel('Título').fill('Estudar toda semana');
   await page.getByRole('button', { name: 'Criar meta' }).click();
   await expect(page.getByText('Estudar toda semana')).toBeVisible();

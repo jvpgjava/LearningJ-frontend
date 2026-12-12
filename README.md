@@ -29,14 +29,18 @@ que o aluno descobre o que estudar, o criador publica o que sabe e a administra�
 cuida de quem pode fazer o quê — tudo sobre os contratos reais do backend, sem dado
 mockado fingindo ser sucesso.
 
-Até a fase **W08** (concluída em 12/12/2026, junto da F06 do backend), a web já entrega
+Até a fase **W09** (concluída em 12/12/2026, junto da F07 do backend), a web já entrega
 catálogo público, estudo com progresso e notas, avaliações com timer do servidor,
 trilhas com projetos, certificados com verificação pública, Creator Studio completo,
 painel de administração de acessos, o tutor contextual de IA com streaming, fontes
 citadas e quotas, a autoria com IA (geração com revisão humana e importação como
 rascunho), a Code Arena de desafios de programação e a camada social: feed por
 cursor, perfis públicos, blog com revisão editorial, grupos de estudo com fórum
-e moderação humana (`/app/comunidade`, `/artigos`, `/app/grupos`, `/admin/moderacao`). A execução de código segue
+e moderação humana (`/app/comunidade`, `/artigos`, `/app/grupos`, `/admin/moderacao`),
+notificações com preferências e digest, gamificação com XP/medalhas/metas e ranking
+somente opt-in, e temas pelo contrato comum do backend com editor admin de tokens
+tipados (`/app/notificacoes`, `/app/gamificacao`, `/app/aparencia`, `/admin/temas`).
+A execução de código segue
 desativada até o runner isolado passar no gate R04 — a UI mostra isso honestamente
 e desabilita submissões enquanto a flag estiver desligada. A especificação detalhada do componente, com
 checklists por fase e status comprovado, está em
@@ -45,10 +49,13 @@ checklists por fase e status comprovado, está em
 Em 12/12/2026 a web ganhou o polimento visual com a identidade da JJNex: tema
 escuro azul-marinho com azul claro/ciano e branco como padrão (tema claro e
 preferência salva continuam respeitados), tokens tipados centralizados como
-fallback local para o futuro contrato de temas, header do aluno sem quebra com
+fallback local do contrato de temas, header do aluno sem quebra com
 menu "Mais", cards em catálogo/blog/Code Arena/trilhas, datas em pt-BR e textos
-atualizados para o estado atual da plataforma. A fase W09 (temas/notificações
-pelo backend) segue planejada, ainda não entregue.
+atualizados para o estado atual da plataforma. Na W09 o tema ativo passou a vir do
+backend (`GET /themes/active`): os tokens são validados no cliente (hex, enums de
+allowlist, faixas, contraste WCAG, assets só por id interno — nunca CSS/JS/HTML/URL)
+e aplicados como custom properties individuais, com a identidade JJNex local como
+fallback quando o tema está inválido ou indisponível.
 
 ### Como o LearningJ ajuda no dia a dia
 
@@ -85,32 +92,39 @@ ficam em [apps/web/README.md](apps/web/README.md).
 Em 12/12/2026 a web ganhou o polimento visual com a identidade da JJNex: tema
 escuro azul-marinho com azul claro/ciano e branco como padrão (tema claro e
 preferência salva continuam respeitados), tokens tipados centralizados como
-fallback local para o futuro contrato de temas, header do aluno sem quebra com
+fallback local do contrato de temas, header do aluno sem quebra com
 menu "Mais", cards em catálogo/blog/Code Arena/trilhas, datas em pt-BR e textos
-atualizados para o estado atual da plataforma. A fase W09 (temas/notificações
-pelo backend) segue planejada, ainda não entregue.
+atualizados para o estado atual da plataforma. Na W09 o tema ativo passou a vir do
+backend (`GET /themes/active`): os tokens são validados no cliente (hex, enums de
+allowlist, faixas, contraste WCAG, assets só por id interno — nunca CSS/JS/HTML/URL)
+e aplicados como custom properties individuais, com a identidade JJNex local como
+fallback quando o tema está inválido ou indisponível.
 
-| Área | Rotas principais | Responsabilidade |
-| --- | --- | --- |
-| Fundação e UI | `/`, `/componentes` | Layouts público e do aluno, tokens de design, tema claro/escuro/sistema, componentes base acessíveis (formulário, diálogo, tabela, toast, skeleton, error boundary). |
-| Autenticação e sessão (BFF) | `/entrar`, `/app/perfil` | Login via BFF com `returnUrl`, sessão por cookie HttpOnly restaurada em segundo plano, CSRF em memória, perfil, permissões efetivas e pedidos de criador. |
-| Catálogo | `/cursos`, `/cursos/:slug` | Busca, filtros, ordenação, paginação e detalhe com módulos/aulas/blocos e materiais validados para o aluno matriculado. |
-| Aprendizagem | `/app/meus-cursos`, `/app/estudar/:curso/:aula` | Matrícula, progresso idempotente, notas, favoritos e retomada do estudo. |
-| Avaliações | `/app/avaliacoes/:quizId`, `/app/tentativas/:attemptId` | Tentativa com timer sincronizado com o servidor, envio automático ao expirar e feedback conforme a política, sem gabarito no cliente. |
-| Trilhas e projetos | `/trilhas`, `/trilhas/:id` | Cursos em ordem, pré-requisitos, progresso e entrega de projeto com revisão. |
-| Certificados | `/app/certificados`, `/certificados/verificar` | Lista, download do PDF do servidor, opt-in de compartilhamento e verificação pública. |
-| Creator Studio | `/creator`, `/creator/cursos/:id` | Autoria com autosave e versão otimista, materiais com upload assinado e quarentena, questões/quizzes, correção docente, trilhas, revisão e publicação. |
-| Administração de acessos | `/admin/acessos` | Papéis, concessões e revogação, organizações e decisão sobre pedidos de criador. |
-| Tutor e IA | `/app/tutor/:courseId`, `/admin/ia` | Chat contextual do curso/aula com streaming SSE e botão parar, fontes citadas (com estado revogado), histórico por cursor, quota do dia, index-status/reindex de materiais no Creator Studio e políticas de quota (`ai:manage`). |
-| Autoria com IA | `/creator/ia` | Geração estruturada (questões, aula, flashcards, resumo, plano, desafio) com revisão humana e importação como rascunho (`ai:generate`); fallback offline rotulado, gabarito só ao dono, nada publicado automaticamente. |
-| Code Arena | `/app/desafios`, `/creator/desafios` | Desafios publicados com exemplos/testes públicos, editor acessível, dicas progressivas e de IA, histórico de submissões; gestão com testes ocultos/solução só para `challenge:manage`. Execução desativada (gate R04) desabilita submissão com explicação. |
+| Área                        | Rotas principais                                        | Responsabilidade                                                                                                                                                                                                                                                                                    |
+| --------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fundação e UI               | `/`, `/componentes`                                     | Layouts público e do aluno, tokens de design, tema claro/escuro/sistema, componentes base acessíveis (formulário, diálogo, tabela, toast, skeleton, error boundary).                                                                                                                                |
+| Autenticação e sessão (BFF) | `/entrar`, `/app/perfil`                                | Login via BFF com `returnUrl`, sessão por cookie HttpOnly restaurada em segundo plano, CSRF em memória, perfil, permissões efetivas e pedidos de criador.                                                                                                                                           |
+| Catálogo                    | `/cursos`, `/cursos/:slug`                              | Busca, filtros, ordenação, paginação e detalhe com módulos/aulas/blocos e materiais validados para o aluno matriculado.                                                                                                                                                                             |
+| Aprendizagem                | `/app/meus-cursos`, `/app/estudar/:curso/:aula`         | Matrícula, progresso idempotente, notas, favoritos e retomada do estudo.                                                                                                                                                                                                                            |
+| Avaliações                  | `/app/avaliacoes/:quizId`, `/app/tentativas/:attemptId` | Tentativa com timer sincronizado com o servidor, envio automático ao expirar e feedback conforme a política, sem gabarito no cliente.                                                                                                                                                               |
+| Trilhas e projetos          | `/trilhas`, `/trilhas/:id`                              | Cursos em ordem, pré-requisitos, progresso e entrega de projeto com revisão.                                                                                                                                                                                                                        |
+| Certificados                | `/app/certificados`, `/certificados/verificar`          | Lista, download do PDF do servidor, opt-in de compartilhamento e verificação pública.                                                                                                                                                                                                               |
+| Creator Studio              | `/creator`, `/creator/cursos/:id`                       | Autoria com autosave e versão otimista, materiais com upload assinado e quarentena, questões/quizzes, correção docente, trilhas, revisão e publicação.                                                                                                                                              |
+| Administração de acessos    | `/admin/acessos`                                        | Papéis, concessões e revogação, organizações e decisão sobre pedidos de criador.                                                                                                                                                                                                                    |
+| Tutor e IA                  | `/app/tutor/:courseId`, `/admin/ia`                     | Chat contextual do curso/aula com streaming SSE e botão parar, fontes citadas (com estado revogado), histórico por cursor, quota do dia, index-status/reindex de materiais no Creator Studio e políticas de quota (`ai:manage`).                                                                    |
+| Autoria com IA              | `/creator/ia`                                           | Geração estruturada (questões, aula, flashcards, resumo, plano, desafio) com revisão humana e importação como rascunho (`ai:generate`); fallback offline rotulado, gabarito só ao dono, nada publicado automaticamente.                                                                             |
+| Notificações                | `/app/notificacoes`                                     | Central por cursor com filtro de não lidas, badge no header, marcar lida/todas e preferências (categorias, e-mail, digest, fuso IANA; sistema/moderação sempre ativas no app).                                                                                                                      |
+| Gamificação                 | `/app/gamificacao`                                      | XP/nível, sequência sem punir pausa, medalhas, metas CRUD, ranking e compartilhamento somente opt-in.                                                                                                                                                                                               |
+| Aparência e temas           | `/app/aparencia`, `/admin/temas`                        | Tema ativo validado do contrato comum, preferência de modo/sazonal/movimento reduzido e editor admin de tokens tipados claro+escuro com preview local e do servidor (contraste), versões, publish/rollback (`theme:publish`), agenda UTC e import/export JSON com rejeição de campos desconhecidos. |
+| Code Arena                  | `/app/desafios`, `/creator/desafios`                    | Desafios publicados com exemplos/testes públicos, editor acessível, dicas progressivas e de IA, histórico de submissões; gestão com testes ocultos/solução só para `challenge:manage`. Execução desativada (gate R04) desabilita submissão com explicação.                                          |
 
 ### Angular standalone, Signals e rotas lazy
 
 Componentes standalone com TypeScript estrito, Signals para estado de interface e
 RxJS para fluxos assíncronos. As rotas mais pesadas (avaliações, trilhas, certificados)
-são lazy-loaded com `loadComponent`, o que mantém o bundle inicial dentro do budget
-(468,47 kB; 113,25 kB transferidos na medição de W08).
+são lazy-loaded com `loadComponent` (33 rotas lazy na W09). O bundle inicial mediu
+504,13 kB (121,31 kB transferidos) na W09 — 4,13 kB acima do budget de aviso de
+500 kB, registrado como pendência de otimização.
 
 ### Sessão BFF: nenhum token no JavaScript
 
@@ -151,9 +165,9 @@ contraste WCAG 2.2 AA verificado em todos os pares de cores dos tokens.
 
 Vitest 5 para unitários com cobertura (meta 85% linhas/statements/funções, 80%
 branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição do
-polimento visual JJNex (12/12/2026): **409 testes unitários** passando, cobertura
-de linhas de 80,70%, funções de 65,77% e branches de 68,82% (abaixo das metas,
-registradas em `apps/web/README.md`) e **99 testes E2E** passando (1 ignorado por
+W09 (12/12/2026): **433 testes unitários** passando, cobertura
+de linhas de 81,13%, statements de 78,88%, funções de 64,24% e branches de 68,74%
+(abaixo das metas, registradas em `apps/web/README.md`) e **109 testes E2E** passando (1 ignorado por
 design, pois o menu móvel só existe no viewport móvel), além de lint limpo.
 
 ## Perfis de Acesso
@@ -161,27 +175,28 @@ design, pois o menu móvel só existe no viewport móvel), além de lint limpo.
 Os perfis abaixo refletem as permissões reais que a interface consulta; a concessão é
 feita pelo backend (Identity) e pode ser revogada a qualquer momento no painel admin.
 
-| Perfil | O que faz na web | Base real |
-| --- | --- | --- |
-| Visitante | Navega na página inicial e no catálogo público, vê o detalhe dos cursos e verifica certificados públicos. | Rotas públicas, sem sessão. |
-| Estudante | Matricula-se, estuda com progresso/notas/favoritos, faz avaliações, segue trilhas, entrega projetos e baixa certificados. | Sessão BFF autenticada (`authGuard`). |
+| Perfil                                             | O que faz na web                                                                                                                                             | Base real                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Visitante                                          | Navega na página inicial e no catálogo público, vê o detalhe dos cursos e verifica certificados públicos.                                                    | Rotas públicas, sem sessão.                                                            |
+| Estudante                                          | Matricula-se, estuda com progresso/notas/favoritos, faz avaliações, segue trilhas, entrega projetos e baixa certificados.                                    | Sessão BFF autenticada (`authGuard`).                                                  |
 | Criador (professor, pesquisador ou autor aprovado) | Cria e edita cursos, materiais, questões e trilhas; corrige tentativas; envia para revisão e publica. Colaboradores atuam por concessão com escopo no curso. | Pedido via `/app/perfil`; permissões `course:create`, `course:edit`, `course:publish`. |
-| Revisor de conteúdo | Avalia a fila de revisão do Creator Studio e decide sobre cursos em revisão (rejeição exige parecer). | Permissão `creator:review`. |
-| Administrador de acessos | Gerencia papéis, concessões e organizações e decide pedidos de criador, sem autoaprovação. | Permissões `role:assign`, `user:manage`, `audit:read` (`adminGuard`). |
+| Revisor de conteúdo                                | Avalia a fila de revisão do Creator Studio e decide sobre cursos em revisão (rejeição exige parecer).                                                        | Permissão `creator:review`.                                                            |
+| Administrador de acessos                           | Gerencia papéis, concessões e organizações e decide pedidos de criador, sem autoaprovação.                                                                   | Permissões `role:assign`, `user:manage`, `audit:read` (`adminGuard`).                  |
 
 ## Roadmap e status
 
-| Fase | Escopo | Status |
-| --- | --- | --- |
-| W01 | Fundação e UI: layouts, tokens, tema, componentes base | ✅ Concluída em 11/12/2026 |
-| W02 | Autenticação BFF, perfil, pedidos de criador, admin de acessos | ✅ Concluída em 11/12/2026 (contratos confirmados na F01.1) |
-| W03 | Catálogo público e Creator Studio | ✅ Concluída em 11/12/2026 |
-| W04 | Aprendizagem: matrícula, progresso, notas, favoritos | ✅ Concluída em 11/12/2026 |
-| W05 | Avaliações, trilhas, projetos e certificados | ✅ Concluída em 11/12/2026 |
-| W06 | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA) | ✅ Concluída em 12/12/2026 |
-| W07 | Code Arena + autoria com IA (geração/revisão/importação, desafios, dicas, gestão) | ✅ Concluída em 12/12/2026 — execução desativada até o gate R04; Monaco adiado (editor acessível) |
-| W08 | Social/blog: feed, perfis, artigos com revisão editorial, grupos/fórum, moderação | ✅ Concluída em 12/12/2026 — sem SSR (SEO no cliente), LaTeX como texto seguro, sem imagens em post nem mensagens privadas (não existem no backend) |
-| W09–W10 | Temas/notificações, qualidade e release | 📋 Planejadas na especificação |
+| Fase | Escopo                                                                                                                                 | Status                                                                                                                                              |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| W01  | Fundação e UI: layouts, tokens, tema, componentes base                                                                                 | ✅ Concluída em 11/12/2026                                                                                                                          |
+| W02  | Autenticação BFF, perfil, pedidos de criador, admin de acessos                                                                         | ✅ Concluída em 11/12/2026 (contratos confirmados na F01.1)                                                                                         |
+| W03  | Catálogo público e Creator Studio                                                                                                      | ✅ Concluída em 11/12/2026                                                                                                                          |
+| W04  | Aprendizagem: matrícula, progresso, notas, favoritos                                                                                   | ✅ Concluída em 11/12/2026                                                                                                                          |
+| W05  | Avaliações, trilhas, projetos e certificados                                                                                           | ✅ Concluída em 11/12/2026                                                                                                                          |
+| W06  | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA)                                                    | ✅ Concluída em 12/12/2026                                                                                                                          |
+| W07  | Code Arena + autoria com IA (geração/revisão/importação, desafios, dicas, gestão)                                                      | ✅ Concluída em 12/12/2026 — execução desativada até o gate R04; Monaco adiado (editor acessível)                                                   |
+| W08  | Social/blog: feed, perfis, artigos com revisão editorial, grupos/fórum, moderação                                                      | ✅ Concluída em 12/12/2026 — sem SSR (SEO no cliente), LaTeX como texto seguro, sem imagens em post nem mensagens privadas (não existem no backend) |
+| W09  | Temas/notificações/gamificação: tema ativo validado, editor admin de tokens, central de notificações, XP/medalhas/metas/ranking opt-in | ✅ Concluída em 12/12/2026 — validação viva com backend real pendente                                                                               |
+| W10  | Qualidade e release                                                                                                                    | 📋 Planejada na especificação                                                                                                                       |
 
 Pendências conhecidas, registradas com honestidade: as rotas do gateway da F05
 (`creator/challenges`, `creator/ai-drafts`, `ai/generations`, `ai/code-arena`)
@@ -214,7 +229,7 @@ rodando** (gateway, Keycloak, Redis e PostgreSQL — ver o
 interface abre, mas as telas mostram os erros de conexão como eles são.
 
 ```bash
-npm test                  # Vitest (349 testes)
+npm test                  # Vitest (433 testes)
 npm run test:coverage     # Vitest com cobertura
 npm run e2e               # Playwright (Chromium desktop + mobile)
 npm run lint              # ESLint

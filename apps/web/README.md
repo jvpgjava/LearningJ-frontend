@@ -42,7 +42,7 @@ Organizar cada feature em pages/components/data-access/models; evitar serviço g
 - [x] **Geração de autoria (A05/F05):** UI em `/creator/ia` (`ai:generate`) — criar job por tipo (questões, aula, flashcards, resumo, plano de estudo, desafio), polling limitado, revisão humana (aprovar/rejeitar), importação como rascunho, cancelamento, fallback offline rotulado e gabarito só ao dono na revisão. Nunca publica automaticamente. Concluída em 12/12/2026 junto da W07 — ver "Status comprovado — W07".
 - [x] **W07 — Code Arena:** catálogo/detalhe em `/app/desafios`, enunciado/exemplos/testes públicos/limites, dicas progressivas e dica/revisão de IA, histórico de submissões, gestão em `/creator/desafios` (`challenge:manage`) com ai-drafts. Editor: textarea acessível (Tab, contador de bytes) — Monaco adiado por peso da dependência/budget, decisão registrada no componente; nenhum caso oculto no JS e nenhum código executado no cliente. Aceite: com `executionEnabled=false` submeter fica desabilitado com explicação e validar/publicar exibem 503/409 honestos. Concluída em 12/12/2026 — ver "Status comprovado — W07".
 - [x] **W08 — Social/blog:** feed por cursor em `/app/comunidade` (criar/editar/remover post texto/código, compartilhar curso/certificado com opt-in, comentários, reações, salvar), perfil público `/usuarios/:userId` (seguir/bloquear/silenciar, editar meu perfil), blog público `/artigos` + `/artigos/:slug` com SEO do DTO, editor em `/creator/artigos` (coautoria, revisão editorial, agendamento UTC), fila `/admin/revisao-editorial` e moderação `/admin/moderacao` (`content:moderate`), grupos/fórum `/app/grupos` + `/app/topicos/:id` (solução aceita, busca, privado 404), denúncias e recurso em `/app/moderacao`. Markdown/LaTeX renderizados sem `innerHTML` (parser próprio para tokens Angular; XSS persistido/refletido testado). Sem SSR nesta aplicação — SEO aplicado no cliente e conteúdo privado nunca passa pela rota pública. Imagens em post e mensagens privadas não existem no backend e não foram inventadas. Concluída em 12/12/2026 — ver "Status comprovado — W08".
-- [ ] **W09 — Temas e notificações:** editor admin de tokens tipados com preview, JSON import/export, agendamento, rollback, preferências, gamificação e notificações. Aceite: tokens inválidos/fonte/URL não autorizada rejeitados, tema ativo via contrato comum, respeitar contraste e reduced motion.
+- [x] **W09 — Temas e notificações:** editor admin de tokens tipados com preview, JSON import/export, agendamento, rollback, preferências, gamificação e notificações. Aceite: tokens inválidos/fonte/URL não autorizada rejeitados, tema ativo via contrato comum, respeitar contraste e reduced motion. Concluída em 12/12/2026 — ver "Status comprovado — W09" ao final deste README.
 - [ ] **W10 — Qualidade e release:** performance, budgets, bundle analyzer, acessibilidade axe/Playwright, E2E jornadas aluno/criador/admin, SCA/secret scan, cache público e SSR quando habilitado; pipeline Jenkins. Aceite: metas do README raiz, build produção e testes reais.
 
 ## Testes e comandos planejados
@@ -209,3 +209,54 @@ página por cursor); `DELETE /groups/{id}/membership` e
 - Pendências: SSR/hydration do blog público (não há infraestrutura);
   renderização tipográfica de LaTeX (hoje texto seguro em `<code>`);
   validação viva E2E contra gateway/Keycloak/PostgreSQL/Redis reais.
+
+## Status comprovado — W09 (12/12/2026)
+
+Contrato conferido no OpenAPI do community-service (72 paths, C06–C08) e nos DTOs
+Java antes de codar. Entregue:
+
+- **Tema ativo comum**: ao iniciar (com ou sem sessão) e ao mudar modo/preferência,
+  busca `GET /themes/active?mode=LIGHT|DARK`, valida estritamente no cliente (chaves
+  exatas, cores `#RRGGBB`, fonte/densidade/easing de allowlist, faixas do contrato,
+  assets só por `assetId` interno, contraste texto/secundário/sobre-primária ≥ 4,5:1
+  e primária/destaque ≥ 3:1) e aplica os tokens um a um como custom properties —
+  sem `innerHTML`, sem bypass, sem URL remota. Inválido/indisponível mantém o
+  fallback JJNex local (escuro alinhado ao seed do backend `#050D1F`/`#0A1830`/
+  `#38BDF8`/`#22D3EE`). Preferência da conta (`seasonalEnabled`, `reducedMotion`,
+  `preferredMode`) convive com a escolha local de modo; banner sazonal discreto
+  quando tema sazonal/campanha está ativo e permitido; reduced motion da conta, do
+  tema ou do sistema zera as transições.
+- **Notificações** (`/app/notificacoes`): badge de não lidas no header (uma linha em
+  1440px), lista por cursor sem duplicar, filtro não lidas, marcar lida/todas,
+  datas pt-BR, estados vazio/erro e preferências (categorias, e-mail, digest
+  NONE/DAILY/WEEKLY, fuso IANA validado; SYSTEM/MODERATION forçadas no app).
+- **Gamificação** (`/app/gamificacao`): XP/nível/progresso, sequência sem punir
+  pausa, medalhas bloqueadas/desbloqueadas, metas CRUD, leaderboard somente opt-in
+  e preferências de ranking/compartilhamento/fuso.
+- **Admin de temas** (`/admin/temas`, guard UX `theme:manage`): lista, criar/editar/
+  arquivar, editor de tokens tipado claro+escuro (cores, tipografia allowlist,
+  spacing/radius/motion/assets), preview local e preview do backend com ratios de
+  contraste, versões, publish/rollback desativados sem `theme:publish`, agenda em
+  UTC com fuso de exibição, import/export JSON com validação e erros honestos
+  (campos desconhecidos, fonte/URL/CSS rejeitados no cliente; servidor é a autoridade).
+- Rotas lazy novas: `/app/notificacoes`, `/app/gamificacao`, `/app/aparencia`,
+  `/admin/temas` (33 rotas lazy no total); navegação no menu "Mais".
+
+Medições reais (12/12/2026, nesta máquina):
+
+- `npm run build:prod` — OK; bundle inicial 504,13 kB (121,31 kB transferidos),
+  4,13 kB acima do budget de aviso de 500 kB (pendência registrada).
+- `npm test` — 433 testes, 433 passaram (66 arquivos).
+- `npm run test:coverage` — linhas 81,13%, statements 78,88%, funções 64,24%,
+  branches 68,74% (meta 85/85/85/80 — abaixo das metas; linhas acima dos 80,70%
+  do polimento, funções abaixo dos 65,77%).
+- `npm run e2e` — 109 testes passando, 1 ignorado por design (desktop + mobile),
+  incluindo as jornadas W09 com mocks de contrato.
+- `npm run lint` — limpo. `npm run format:check` — limpo após formatar o README raiz.
+- Screenshots finais regenerados fora do repo (`screenshots-f07/`, 15 PNGs com
+  mocks de contrato, incluindo notificações, gamificação, aparência, admin de
+  temas e notificações mobile) e inspecionados visualmente um a um.
+- Pendências honestas: validação viva de ponta a ponta contra gateway/Keycloak/
+  Redis/PostgreSQL reais continua pendente na máquina do João; execução de código
+  segue desativada (gate R04 não aprovado); cobertura e bundle inicial abaixo das
+  metas acima.
