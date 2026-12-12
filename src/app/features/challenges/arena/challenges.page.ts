@@ -33,37 +33,78 @@ import { CHALLENGE_DIFFICULTY_LABELS } from '../data-access/challenge.models';
         ser validado (gate R04); quando houver desafios, eles aparecem aqui.
       </p>
     } @else {
-      <ul>
+      <ul class="card-grid">
         @for (challenge of challenges(); track challenge.id) {
-          <li>
-            <a [routerLink]="['/app/desafios', challenge.id]">{{ challenge.title }}</a>
-            — {{ difficultyLabel(challenge) }}
+          <li class="card challenge-card">
+            <div class="card-top">
+              <span class="badge badge-accent">{{ difficultyLabel(challenge) }}</span>
+              @if (!challenge.executionEnabled) {
+                <span class="badge">execução desativada</span>
+              }
+            </div>
+            <h2>
+              <a [routerLink]="['/app/desafios', challenge.id]">{{ challenge.title }}</a>
+            </h2>
             @if (challenge.tags && challenge.tags.length > 0) {
-              · {{ challenge.tags.join(', ') }}
+              <p class="tags">
+                @for (tag of challenge.tags; track tag) {
+                  <span class="badge">{{ tag }}</span>
+                }
+              </p>
             }
-            @if (!challenge.executionEnabled) {
-              <span class="badge">execução desativada</span>
-            }
+            <p class="meta">
+              @if (challenge.timeLimitMs) {
+                Tempo limite {{ challenge.timeLimitMs / 1000 }}s
+              }
+              @if (challenge.memoryLimitMb) {
+                · {{ challenge.memoryLimitMb }} MB
+              }
+              @if (challenge.expectedComplexity) {
+                · Complexidade esperada {{ challenge.expectedComplexity }}
+              }
+            </p>
           </li>
         }
       </ul>
     }
   `,
   styles: `
-    .notice {
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
+    .challenge-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
     }
-    .notice-error {
-      background: var(--color-danger-bg);
-      color: var(--color-danger);
+
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
     }
-    .badge {
-      padding: 0.1rem 0.5rem;
-      border: 1px solid var(--color-border-strong);
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
+
+    .challenge-card h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .challenge-card h2 a {
+      text-decoration: none;
+    }
+
+    .challenge-card h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0;
+    }
+
+    .challenge-card .meta {
+      margin-top: auto;
+      margin-bottom: 0;
+      padding-top: 0.5rem;
     }
   `,
 })

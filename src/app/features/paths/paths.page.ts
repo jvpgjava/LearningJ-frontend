@@ -14,6 +14,7 @@ import { PATH_STATUS_LABELS } from '../education/data-access/assessment.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>Trilhas de aprendizagem</h1>
+    <p class="lead">Sequências guiadas para sair do zero e chegar a um projeto completo.</p>
 
     @if (loading()) {
       <app-skeleton [lines]="4" />
@@ -25,29 +26,57 @@ import { PATH_STATUS_LABELS } from '../education/data-access/assessment.models';
     } @else if (paths().length === 0) {
       <p>Nenhuma trilha publicada.</p>
     } @else {
-      <ul>
+      <ul class="card-grid">
         @for (path of paths(); track path.id) {
-          <li>
-            <a [routerLink]="['/trilhas', path.id]">{{ path.title }}</a>
-            — {{ statusLabel(path.status) }}
+          <li class="card path-card">
+            <span class="badge badge-accent">{{ statusLabel(path.status) }}</span>
+            <h2>
+              <a [routerLink]="['/trilhas', path.id]">{{ path.title }}</a>
+            </h2>
             @if (path.description) {
               <p>{{ path.description }}</p>
             }
+            <p class="meta">Sequência guiada de cursos e projetos, no seu ritmo.</p>
           </li>
         }
       </ul>
     }
   `,
   styles: `
-    .notice {
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--color-border);
+    .lead {
+      max-width: 44rem;
+      color: var(--color-text-muted);
+      font-size: 1.08rem;
     }
 
-    .notice-error {
-      background: var(--color-danger-bg);
-      color: var(--color-danger);
+    .path-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .path-card h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .path-card h2 a {
+      text-decoration: none;
+    }
+
+    .path-card h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .path-card p {
+      margin: 0;
+      color: var(--color-text-muted);
+    }
+
+    .path-card .meta {
+      margin-top: auto;
+      padding-top: 0.5rem;
     }
   `,
 })

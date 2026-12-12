@@ -85,13 +85,21 @@ describe('CourseDetailPageComponent', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
   }
 
-  function flushCourse() {
+  function flushCategories() {
+    http
+      .expectOne('/api/v1/categories')
+      .flush([{ id: 'cat-1', slug: 'programacao', name: 'Programação' }]);
+  }
+
+  async function flushCourse() {
     http.expectOne('/api/v1/courses/angular-do-zero').flush(DETAIL);
+    await tick();
+    flushCategories();
   }
 
   it('exibe o detalhe com objetivos, tags e conteúdo', async () => {
     const fixture = await setup(false);
-    flushCourse();
+    await flushCourse();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -101,6 +109,7 @@ describe('CourseDetailPageComponent', () => {
     expect(text).toContain('Angular');
     expect(text).toContain('Boas-vindas');
     expect(text).toContain('Entrar para se matricular');
+    expect(text).toContain('Categoria: Programação');
   });
 
   it('mostra erro honesto quando o curso não existe', async () => {
@@ -116,7 +125,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('matricula o aluno autenticado e mostra continuar estudando', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     // A matrícula só é pedida após a resposta do curso.
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([]);
@@ -142,7 +151,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('mostra matrícula existente e permite cancelar', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
@@ -166,7 +175,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('retoma na primeira aula quando não há última aula registrada', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
@@ -184,7 +193,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('mantém o botão de matrícula quando a matrícula falha', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([]);
     await tick();
@@ -205,7 +214,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('lista os materiais validados do curso para o aluno matriculado', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
@@ -232,7 +241,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('mantém a matrícula quando o cancelamento falha', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
@@ -260,6 +269,8 @@ describe('CourseDetailPageComponent', () => {
       coverUrl: 'https://cdn.exemplo.com/capa.png',
       prerequisites: ['Java básico'],
     });
+    await tick();
+    flushCategories();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -267,14 +278,41 @@ describe('CourseDetailPageComponent', () => {
     expect(img).not.toBeNull();
     expect(img.getAttribute('src')).toBe('https://cdn.exemplo.com/capa.png');
     expect(img.getAttribute('alt')).toBe('Capa do curso Angular do zero');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Pré-requisitos: 1 curso(s).',
-    );
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Pré-requisitos');
+    expect(text).toContain('Java básico');
+    expect(text).not.toContain('curso(s)');
+    expect(text).toContain('Categoria: Programação');
+    expect(text).not.toContain('programacao');
+  });
+
+  it('resolve título de pré-requisito por id pelo catálogo existente', async () => {
+    const fixture = await setup(false);
+    const prerequisiteId = '11111111-2222-3333-4444-555555555555';
+    http
+      .expectOne('/api/v1/courses/angular-do-zero')
+      .flush({ ...DETAIL, prerequisites: [prerequisiteId] });
+    await tick();
+    flushCategories();
+    http
+      .expectOne((request) => request.url === '/api/v1/courses')
+      .flush({
+        items: [{ ...DETAIL, id: prerequisiteId, slug: 'java-basico', title: 'Java básico' }],
+        total: 1,
+        page: 0,
+        size: 100,
+      });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Java básico');
+    expect(text).not.toContain(prerequisiteId);
   });
 
   it('vai para o login pelo botão quando anônimo', async () => {
     const fixture = await setup(false);
-    flushCourse();
+    await flushCourse();
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -290,7 +328,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('mostra erro de matrícula e tenta de novo pelo botão', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     await tick();
     http
       .expectOne('/api/v1/me/enrollments')
@@ -317,6 +355,8 @@ describe('CourseDetailPageComponent', () => {
     const fixture = await setup(true);
     http.expectOne('/api/v1/courses/angular-do-zero').flush({ ...DETAIL, modules: [] });
     await tick();
+    flushCategories();
+    await tick();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
     http.expectOne('/api/v1/courses/course-1/materials').flush([]);
@@ -341,6 +381,7 @@ describe('CourseDetailPageComponent', () => {
       ],
     });
     await tick();
+    flushCategories();
     http.expectOne('/api/v1/me/enrollments').flush([ENROLLMENT]);
     await tick();
     http.expectOne('/api/v1/courses/course-1/materials').flush([]);
@@ -356,7 +397,7 @@ describe('CourseDetailPageComponent', () => {
 
   it('matricula e cancela pelos botões do template', async () => {
     const fixture = await setup(true);
-    flushCourse();
+    await flushCourse();
     await tick();
     http.expectOne('/api/v1/me/enrollments').flush([]);
     await tick();

@@ -59,7 +59,7 @@ describe('CatalogPageComponent', () => {
     expect(text).toContain('Angular do zero');
     expect(text).toContain('Iniciante');
     expect(text).toContain('20h');
-    expect(text).toContain('1 curso(s) publicado(s).');
+    expect(text).toContain('1 curso publicado.');
   });
 
   it('mostra erro honesto e permite tentar de novo quando o catálogo falha', async () => {

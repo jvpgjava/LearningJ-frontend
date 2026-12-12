@@ -9,6 +9,7 @@ test('página inicial carrega com título e navegação', async ({ page }) => {
 test('alternar o tema muda o atributo data-theme', async ({ page }) => {
   await page.goto('/');
   const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
   const toggle = page.getByRole('button', { name: /tema (claro|escuro)/ });
   await toggle.click();
   await expect(html).toHaveAttribute('data-theme', /^(light|dark)$/);
@@ -18,9 +19,11 @@ test('alternar o tema muda o atributo data-theme', async ({ page }) => {
 
 test('navegação por teclado: link de pular para o conteúdo', async ({ page }) => {
   await page.goto('/');
-  await page.keyboard.press('Tab');
   const skipLink = page.getByRole('link', { name: 'Pular para o conteúdo principal' });
+  await expect(skipLink).toBeHidden();
+  await page.keyboard.press('Tab');
   await expect(skipLink).toBeFocused();
+  await expect(skipLink).toBeVisible();
   await skipLink.press('Enter');
   await expect(page.locator('#conteudo-principal')).toBeFocused();
 });

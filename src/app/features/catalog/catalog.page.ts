@@ -89,11 +89,13 @@ const PAGE_SIZE = 20;
     } @else if (courses().length === 0) {
       <p>Nenhum curso publicado encontrado com esses filtros.</p>
     } @else {
-      <p>{{ total() }} curso(s) publicado(s).</p>
-      <ul class="course-list">
+      <p class="meta">
+        {{ total() }} {{ total() === 1 ? 'curso publicado' : 'cursos publicados' }}.
+      </p>
+      <ul class="card-grid course-list">
         @for (course of courses(); track course.id) {
           <li>
-            <article>
+            <article class="card course-card">
               <h2>
                 <a [routerLink]="['/cursos', course.slug]">{{ course.title }}</a>
               </h2>
@@ -135,43 +137,60 @@ const PAGE_SIZE = 20;
   `,
   styles: `
     .filters {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
       align-items: end;
-      gap: 0.75rem;
-      margin: 1rem 0;
+      gap: 0.85rem;
+      margin: 1.25rem 0;
+      padding: 1.1rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-raised);
+      box-shadow: var(--shadow-md);
     }
 
     .filters label {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.35rem;
       font-weight: 600;
     }
 
+    .filters .btn {
+      min-height: 2.75rem;
+    }
+
     .course-list {
-      list-style: none;
-      margin: 1rem 0;
-      padding: 0;
-      display: grid;
-      gap: 1rem;
+      margin: 1rem 0 1.5rem;
     }
 
-    .course-list article {
-      padding: 1rem;
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-md);
-      background: var(--color-surface-raised);
+    .course-card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
     }
 
-    .course-list h2 {
+    .course-card h2 {
       margin: 0 0 0.5rem;
-      font-size: 1.125rem;
+      font-size: 1.25rem;
     }
 
-    .meta {
+    .course-card h2 a {
+      text-decoration: none;
+    }
+
+    .course-card h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .course-card p {
       color: var(--color-text-muted);
-      font-size: 0.875rem;
+    }
+
+    .course-card .meta {
+      margin-top: auto;
+      margin-bottom: 0;
+      padding-top: 0.75rem;
     }
 
     .pagination {

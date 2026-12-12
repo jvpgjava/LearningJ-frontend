@@ -25,34 +25,35 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
       </p>
     } @else if (course()) {
       <article>
-        <h1>{{ course()?.title }}</h1>
-        @if (course()?.coverUrl) {
-          <p>
-            <img [src]="course()?.coverUrl" [alt]="'Capa do curso ' + (course()?.title ?? '')" />
-          </p>
-        }
-        @if (course()?.description) {
-          <p>{{ course()?.description }}</p>
-        }
-        <p class="meta">
-          @if (course()?.level) {
-            {{ levelLabel(course()!.level!) }}
+        <header class="course-hero">
+          <h1>{{ course()?.title }}</h1>
+          @if (course()?.coverUrl) {
+            <p>
+              <img [src]="course()?.coverUrl" [alt]="'Capa do curso ' + (course()?.title ?? '')" />
+            </p>
           }
-          @if (course()?.workloadHours !== null) {
-            · {{ course()?.workloadHours }}h
+          @if (course()?.description) {
+            <p>{{ course()?.description }}</p>
           }
-          @if (course()?.categorySlug) {
-            · Categoria: {{ course()?.categorySlug }}
-          }
-        </p>
-        @if ((course()?.tags ?? []).length > 0) {
-          <p class="meta">
-            Tags:
-            @for (tag of course()?.tags ?? []; track tag.id) {
-              <span>{{ tag.name }}</span>
+          <p class="meta-row">
+            @if (course()?.level) {
+              <span class="badge badge-accent">{{ levelLabel(course()!.level!) }}</span>
+            }
+            @if (course()?.workloadHours !== null && course()?.workloadHours !== undefined) {
+              <span class="badge">{{ course()?.workloadHours }}h de carga horária</span>
+            }
+            @if (course()?.categorySlug) {
+              <span class="badge">Categoria: {{ categoryLabel() }}</span>
             }
           </p>
-        }
+          @if ((course()?.tags ?? []).length > 0) {
+            <p class="meta-row" aria-label="Tags do curso">
+              @for (tag of course()?.tags ?? []; track tag.id) {
+                <span class="badge">{{ tag.name }}</span>
+              }
+            </p>
+          }
+        </header>
         @if ((course()?.objectives ?? []).length > 0) {
           <section aria-labelledby="titulo-objetivos">
             <h2 id="titulo-objetivos">Objetivos</h2>
@@ -64,7 +65,24 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
           </section>
         }
         @if ((course()?.prerequisites ?? []).length > 0) {
-          <p class="meta">Pré-requisitos: {{ (course()?.prerequisites ?? []).length }} curso(s).</p>
+          <section aria-labelledby="titulo-prerequisitos">
+            <h2 id="titulo-prerequisitos">Pré-requisitos</h2>
+            @if (prerequisiteLabels().length > 0) {
+              <ul>
+                @for (label of prerequisiteLabels(); track label) {
+                  <li>{{ label }}</li>
+                }
+              </ul>
+            }
+            @if (unresolvedPrerequisites() === 1) {
+              <p class="meta">Recomendado concluir outro curso antes de começar este.</p>
+            } @else if (unresolvedPrerequisites() > 1) {
+              <p class="meta">
+                Recomendado concluir outros {{ unresolvedPrerequisites() }} cursos antes de começar
+                este.
+              </p>
+            }
+          </section>
         }
 
         <section aria-labelledby="titulo-matricula">
@@ -131,16 +149,17 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
           @if ((course()?.modules ?? []).length === 0) {
             <p>Este curso ainda não tem módulos publicados.</p>
           } @else {
-            <ol>
+            <ol class="modules">
               @for (module of course()?.modules ?? []; track module.id) {
-                <li>
+                <li class="card module-card">
                   <strong>{{ module.title }}</strong>
-                  <ol>
+                  <ol class="lessons">
                     @for (lesson of module.lessons; track lesson.id) {
                       <li>
                         {{ lesson.title }} ({{ lessonKindLabel(lesson.kind) }})
                         @if (lesson.blocks.length > 0) {
-                          — {{ lesson.blocks.length }} bloco(s)
+                          — {{ lesson.blocks.length }}
+                          {{ lesson.blocks.length === 1 ? 'bloco' : 'blocos' }}
                         }
                       </li>
                     }
@@ -172,7 +191,15 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
     }
   `,
   styles: `
-    img {
+    .course-hero {
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--gradient-hero);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .course-hero img {
       max-width: 100%;
       border-radius: var(--radius-md);
     }
@@ -181,8 +208,11 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
       color: var(--color-text-muted);
     }
 
-    .meta span + span::before {
-      content: ', ';
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
     }
 
     .notice {
@@ -198,6 +228,30 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
 
     section {
       margin-top: 2rem;
+    }
+
+    .modules {
+      display: grid;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: module;
+    }
+
+    .module-card > strong {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+      color: var(--color-primary);
+    }
+
+    .lessons {
+      margin: 0;
+      padding-left: 1.4rem;
+      display: grid;
+      gap: 0.35rem;
+      color: var(--color-text-muted);
     }
 
     .btn + .btn {
@@ -219,6 +273,9 @@ export class CourseDetailPageComponent implements OnInit {
   readonly materials = signal<readonly ValidatedMaterial[]>([]);
   readonly enrollmentLoading = signal(false);
   readonly enrollmentError = signal<string | null>(null);
+  readonly categoryName = signal<string | null>(null);
+  readonly prerequisiteLabels = signal<readonly string[]>([]);
+  readonly unresolvedPrerequisites = signal(0);
   readonly enrolling = signal(false);
   readonly cancelling = signal(false);
 
@@ -228,6 +285,14 @@ export class CourseDetailPageComponent implements OnInit {
 
   levelLabel(level: CourseDetail['level']): string {
     return level ? LEVEL_LABELS[level] : '';
+  }
+
+  categoryLabel(): string {
+    const slug = this.course()?.categorySlug;
+    if (!slug) {
+      return '';
+    }
+    return this.categoryName() ?? humanizeSlug(slug);
   }
 
   lessonKindLabel(kind: string): string {
@@ -265,6 +330,8 @@ export class CourseDetailPageComponent implements OnInit {
     try {
       const course = await firstValueFrom(this.catalog.getCourse(slug));
       this.course.set(course);
+      void this.resolveCategory(course);
+      void this.resolvePrerequisites(course);
       if (this.session.isAuthenticated()) {
         await this.loadEnrollment();
       }
@@ -272,6 +339,41 @@ export class CourseDetailPageComponent implements OnInit {
       this.error.set(problemMessage(error));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  private async resolveCategory(course: CourseDetail): Promise<void> {
+    if (!course.categorySlug) {
+      return;
+    }
+    try {
+      const categories = await firstValueFrom(this.catalog.listCategories());
+      this.categoryName.set(
+        categories.find((category) => category.slug === course.categorySlug)?.name ?? null,
+      );
+    } catch {
+      this.categoryName.set(null);
+    }
+  }
+
+  private async resolvePrerequisites(course: CourseDetail): Promise<void> {
+    const human = course.prerequisites.filter((entry) => !looksLikeId(entry));
+    const ids = course.prerequisites.filter((entry) => looksLikeId(entry));
+    this.prerequisiteLabels.set(human);
+    this.unresolvedPrerequisites.set(ids.length);
+    if (ids.length === 0) {
+      return;
+    }
+    try {
+      const page = await firstValueFrom(this.catalog.listCourses({ size: 100 }));
+      const titles = new Map(page.items.map((item) => [item.id, item.title]));
+      const resolved = ids
+        .map((id) => titles.get(id))
+        .filter((title): title is string => Boolean(title));
+      this.prerequisiteLabels.set([...human, ...resolved]);
+      this.unresolvedPrerequisites.set(ids.length - resolved.length);
+    } catch {
+      this.unresolvedPrerequisites.set(ids.length);
     }
   }
 
@@ -332,4 +434,13 @@ export class CourseDetailPageComponent implements OnInit {
       this.cancelling.set(false);
     }
   }
+}
+
+function humanizeSlug(slug: string): string {
+  const text = slug.replace(/[-_]+/g, ' ').trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : slug;
+}
+
+function looksLikeId(entry: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(entry.trim());
 }

@@ -41,9 +41,7 @@ const DETAIL = {
 };
 
 async function mockFilters(page: import('@playwright/test').Page) {
-  await page.route('**/api/v1/categories', (route) =>
-    route.fulfill({ status: 200, json: [] }),
-  );
+  await page.route('**/api/v1/categories', (route) => route.fulfill({ status: 200, json: [] }));
   await page.route('**/api/v1/tags', (route) => route.fulfill({ status: 200, json: [] }));
 }
 
@@ -58,7 +56,7 @@ test('catálogo lista cursos publicados', async ({ page }) => {
   await page.goto('/cursos');
   await expect(page.getByRole('heading', { name: 'Cursos' })).toBeVisible();
   await expect(page.getByText('Angular do zero')).toBeVisible();
-  await expect(page.getByText('1 curso(s) publicado(s).')).toBeVisible();
+  await expect(page.getByText('1 curso publicado.')).toBeVisible();
   await expect(page.getByRole('link', { name: /Angular do zero/ })).toBeVisible();
 });
 
@@ -77,6 +75,12 @@ test('catálogo mostra indisponibilidade honesta quando a API falha', async ({ p
 });
 
 test('detalhe do curso mostra conteúdo e CTA de login para anônimo', async ({ page }) => {
+  await page.route('**/api/v1/categories', (route) =>
+    route.fulfill({
+      status: 200,
+      json: [{ id: 'cat-1', slug: 'programacao', name: 'Programação' }],
+    }),
+  );
   await page.route('**/api/v1/courses/angular-do-zero', (route) =>
     route.fulfill({ status: 200, json: DETAIL }),
   );
@@ -84,9 +88,8 @@ test('detalhe do curso mostra conteúdo e CTA de login para anônimo', async ({ 
   await expect(page.getByRole('heading', { name: 'Angular do zero' })).toBeVisible();
   await expect(page.getByText('Criar componentes')).toBeVisible();
   await expect(page.getByText('Boas-vindas')).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'Entrar para se matricular' }),
-  ).toBeVisible();
+  await expect(page.getByText('Categoria: Programação')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Entrar para se matricular' })).toBeVisible();
 });
 
 test('detalhe do curso mostra erro honesto quando não existe', async ({ page }) => {
