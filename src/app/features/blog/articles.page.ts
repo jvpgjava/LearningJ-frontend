@@ -6,6 +6,7 @@ import { problemMessage } from '../../core/http/problem-details';
 import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
 import { CommunityApiService } from '../community/data-access/community-api.service';
 import { mergeById, type Article } from '../community/data-access/community.models';
+import { formatDatePtBr } from '../../shared/format-date';
 
 /** Blog público (C03): artigos publicados (e agendados vencidos) por cursor. */
 @Component({
@@ -30,9 +31,9 @@ import { mergeById, type Article } from '../community/data-access/community.mode
     } @else if (articles().length === 0) {
       <p>Nenhum artigo publicado ainda.</p>
     } @else {
-      <ul class="articles">
+      <ul class="card-grid articles">
         @for (article of articles(); track article.id) {
-          <li>
+          <li class="card article-card">
             <h2>
               <a [routerLink]="['/artigos', article.slug]">{{ article.title }}</a>
             </h2>
@@ -40,7 +41,7 @@ import { mergeById, type Article } from '../community/data-access/community.mode
               <p>{{ article.summary }}</p>
             }
             <p class="muted">
-              {{ article.publishedAt ?? article.scheduledAt ?? '' }} · {{ article.license }}
+              {{ formatDate(article.publishedAt ?? article.scheduledAt) }} · {{ article.license }}
               @if (article.tags.length) {
                 · {{ article.tags.join(', ') }}
               }
@@ -61,21 +62,61 @@ import { mergeById, type Article } from '../community/data-access/community.mode
       flex-wrap: wrap;
       gap: 0.75rem;
       align-items: end;
-      margin-bottom: 1rem;
+      margin-bottom: 1.5rem;
     }
+
+    form label {
+      display: grid;
+      gap: 0.35rem;
+      flex: 1 1 16rem;
+      max-width: 24rem;
+    }
+
     .articles {
       list-style: none;
       padding-left: 0;
     }
+
+    .article-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .article-card h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.25rem;
+    }
+
+    .article-card h2 a {
+      text-decoration: none;
+    }
+
+    .article-card h2 a:hover {
+      text-decoration: underline;
+    }
+
+    .article-card .muted {
+      margin-top: auto;
+      margin-bottom: 0;
+      padding-top: 0.75rem;
+    }
+
     .muted {
       color: var(--color-text-muted);
+      font-size: 0.92rem;
     }
+
     .notice-error {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-danger);
+      border-radius: var(--radius-md);
+      background: var(--color-danger-bg);
       color: var(--color-danger);
     }
   `,
 })
 export class ArticlesPageComponent implements OnInit {
+  protected readonly formatDate = formatDatePtBr;
   private readonly api = inject(CommunityApiService);
 
   readonly articles = signal<readonly Article[]>([]);

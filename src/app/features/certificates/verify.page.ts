@@ -6,6 +6,7 @@ import { problemMessage } from '../../core/http/problem-details';
 import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
 import { CertificateApiService } from '../education/data-access/certificate-api.service';
 import type { VerificationResponse } from '../education/data-access/assessment.models';
+import { formatDatePtBr } from '../../shared/format-date';
 
 /**
  * Verificação pública de certificado (E08). Sem autenticação: qualquer
@@ -55,7 +56,7 @@ import type { VerificationResponse } from '../education/data-access/assessment.m
             <p>O dono não compartilhou o título do curso publicamente.</p>
           }
           @if (result()?.issuedAt) {
-            <p>Emitido em {{ result()?.issuedAt }}</p>
+            <p>Emitido em {{ formatDate(result()?.issuedAt) }}</p>
           }
         } @else if (result()?.status === 'REVOKED') {
           <p class="notice notice-error" role="alert">
@@ -96,6 +97,7 @@ import type { VerificationResponse } from '../education/data-access/assessment.m
   `,
 })
 export class VerifyPageComponent implements OnInit {
+  protected readonly formatDate = formatDatePtBr;
   private readonly api = inject(CertificateApiService);
   private readonly route = inject(ActivatedRoute);
 

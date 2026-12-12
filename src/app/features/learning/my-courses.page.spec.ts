@@ -90,7 +90,7 @@ describe('MyCoursesPageComponent', () => {
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
     expect(text).toContain('Concluído');
     expect(text).toContain('100%');
-    expect(text).toContain('Concluído em 2026-12-11T00:00:00Z');
+    expect(text).toContain('Concluído em 10 de dez. de 2026 às 21:00');
     expect(text).toContain('Revisar curso');
   });
 

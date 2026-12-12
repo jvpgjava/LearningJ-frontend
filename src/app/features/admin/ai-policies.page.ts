@@ -5,6 +5,7 @@ import { problemMessage } from '../../core/http/problem-details';
 import { ToastService } from '../../core/toast/toast.service';
 import { AiApiService } from '../ai/data-access/ai-api.service';
 import type { AiPolicy } from '../ai/data-access/ai.models';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 /**
  * Políticas de quota de IA (permissão real `ai:manage`; o backend nega
@@ -77,7 +78,7 @@ import type { AiPolicy } from '../ai/data-access/ai.models';
           />
         </label>
         @if (policy()?.updatedAt) {
-          <p class="meta">Última atualização: {{ policy()?.updatedAt }}</p>
+          <p class="meta">Última atualização: {{ formatDateTime(policy()?.updatedAt) }}</p>
         }
         <p>
           <button type="submit" class="btn btn-primary" [disabled]="saving()">
@@ -119,6 +120,7 @@ import type { AiPolicy } from '../ai/data-access/ai.models';
   `,
 })
 export class AiPoliciesPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly ai = inject(AiApiService);
   private readonly toast = inject(ToastService);
 

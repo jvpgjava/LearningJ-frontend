@@ -11,6 +11,7 @@ import {
   type ActionAgainstMe,
   type MyReport,
 } from '../community/data-access/community.models';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 /** Minhas denúncias, ações contra meu conteúdo e recurso do autor (C05). */
 @Component({
@@ -33,7 +34,7 @@ import {
           @for (report of reports(); track report.id) {
             <li>
               {{ report.targetType }} — {{ reasonLabel(report) }} · caso
-              {{ caseStatusLabel(report) }} · {{ report.createdAt }}
+              {{ caseStatusLabel(report) }} · {{ formatDateTime(report.createdAt) }}
             </li>
           }
         </ul>
@@ -48,7 +49,7 @@ import {
           @for (action of actions(); track action.actionId) {
             <li>
               <strong>{{ actionLabel(action) }}</strong> em {{ action.targetType }} —
-              {{ action.reason }} ({{ action.createdAt }})
+              {{ action.reason }} ({{ formatDateTime(action.createdAt) }})
               @if (action.action === 'HIDE_CONTENT' || action.action === 'REMOVE_CONTENT') {
                 <form (ngSubmit)="appeal(action)" aria-label="Recorrer da ação de moderação">
                   <label>
@@ -86,6 +87,7 @@ import {
   `,
 })
 export class MyModerationPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly api = inject(CommunityApiService);
   private readonly toast = inject(ToastService);
 

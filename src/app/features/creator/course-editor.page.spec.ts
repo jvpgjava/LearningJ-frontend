@@ -1584,7 +1584,7 @@ describe('CourseEditorPageComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Publicação agendada para 2999-01-01T10:00:00Z',
+      'Publicação agendada para 1 de jan. de 2999 às 07:00',
     );
   });
 

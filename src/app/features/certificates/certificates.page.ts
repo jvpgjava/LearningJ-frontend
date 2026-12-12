@@ -7,6 +7,7 @@ import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
 import { CertificateApiService } from '../education/data-access/certificate-api.service';
 import type { CertificateResponse } from '../education/data-access/assessment.models';
 import { CERTIFICATE_STATUS_LABELS } from '../education/data-access/assessment.models';
+import { formatDatePtBr } from '../../shared/format-date';
 
 /**
  * Meus certificados (E08): lista, download do PDF gerado no servidor e
@@ -35,7 +36,8 @@ import { CERTIFICATE_STATUS_LABELS } from '../education/data-access/assessment.m
         @for (certificate of certificates(); track certificate.id) {
           <li>
             <strong>{{ certificate.courseTitle }}</strong>
-            — {{ statusLabel(certificate.status) }} · emitido em {{ certificate.issuedAt }}
+            — {{ statusLabel(certificate.status) }} · emitido em
+            {{ formatDate(certificate.issuedAt) }}
             <p>
               Código de verificação: <code>{{ certificate.code }}</code>
               <a [routerLink]="['/certificados/verificar', certificate.code]">
@@ -87,6 +89,7 @@ import { CERTIFICATE_STATUS_LABELS } from '../education/data-access/assessment.m
   `,
 })
 export class CertificatesPageComponent implements OnInit {
+  protected readonly formatDate = formatDatePtBr;
   private readonly api = inject(CertificateApiService);
   private readonly toast = inject(ToastService);
 

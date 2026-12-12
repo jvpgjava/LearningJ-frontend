@@ -29,6 +29,7 @@ import {
   SUBMISSION_VERDICT_LABELS,
 } from '../data-access/challenge.models';
 import { CodeEditorComponent } from './code-editor.component';
+import { formatDateTimePtBr } from '../../../shared/format-date';
 
 const MAX_POLLS = 20;
 const POLL_INTERVAL_MS = 3000;
@@ -295,7 +296,7 @@ const POLL_INTERVAL_MS = 3000;
               <li>
                 <strong>{{ submissionLabel(submission) }}</strong>
                 @if (submission.createdAt) {
-                  · {{ submission.createdAt }}
+                  · {{ formatDateTime(submission.createdAt) }}
                 }
                 @if (submission.publicTestResults && submission.publicTestResults.length > 0) {
                   <ul>
@@ -363,6 +364,7 @@ const POLL_INTERVAL_MS = 3000;
   `,
 })
 export class ChallengeDetailPageComponent implements OnInit, OnDestroy {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly api = inject(ChallengeApiService);
   private readonly generationApi = inject(GenerationApiService);
   private readonly identity = inject(IdentityApiService);

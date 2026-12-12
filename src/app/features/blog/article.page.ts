@@ -9,6 +9,7 @@ import { ReportButtonComponent } from '../community/components/report-button.com
 import { SafeMarkdownComponent } from '../community/components/safe-markdown.component';
 import { CommunityApiService } from '../community/data-access/community-api.service';
 import type { Article } from '../community/data-access/community.models';
+import { formatDatePtBr } from '../../shared/format-date';
 
 /**
  * Leitura pública por slug (C03) com SEO a partir do DTO (seo.metaTitle etc.).
@@ -27,14 +28,15 @@ import type { Article } from '../community/data-access/community.models';
       <p class="notice-error" role="alert">{{ error() }}</p>
       <button type="button" class="btn btn-secondary" (click)="load()">Tentar novamente</button>
     } @else if (article()) {
-      <article>
+      <article class="reading">
         <h1>{{ article()!.title }}</h1>
         <p class="muted">
           <a [routerLink]="['/usuarios', article()!.authorId]">Autor</a>
           @if (article()!.coauthors.length) {
-            · {{ article()!.coauthors.length }} coautor(es)/editor(es)
+            · {{ article()!.coauthors.length }}
+            {{ article()!.coauthors.length === 1 ? 'coautor/editor' : 'coautores/editores' }}
           }
-          · {{ article()!.publishedAt ?? article()!.scheduledAt ?? '' }} ·
+          · {{ formatDate(article()!.publishedAt ?? article()!.scheduledAt) }} ·
           {{ article()!.license }} · versão {{ article()!.version }}
         </p>
         @if (article()!.status === 'SCHEDULED') {
@@ -65,21 +67,33 @@ import type { Article } from '../community/data-access/community.models';
     }
   `,
   styles: `
+    .reading {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: clamp(1.25rem, 4vw, 2.5rem);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface-raised);
+      box-shadow: var(--shadow-md);
+      font-size: 1.05rem;
+    }
+
     .muted {
       color: var(--color-text-muted);
+      font-size: 0.95rem;
     }
-    pre {
-      overflow-x: auto;
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
-    }
+
     .notice-error {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-danger);
+      border-radius: var(--radius-md);
+      background: var(--color-danger-bg);
       color: var(--color-danger);
     }
   `,
 })
 export class ArticlePageComponent implements OnInit {
+  protected readonly formatDate = formatDatePtBr;
   private readonly api = inject(CommunityApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly title = inject(Title);

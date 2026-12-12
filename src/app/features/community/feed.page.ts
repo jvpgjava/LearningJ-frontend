@@ -23,13 +23,14 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>Comunidade</h1>
-    <p>
-      <a routerLink="/artigos">Artigos</a> · <a routerLink="/app/grupos">Grupos de estudo</a> ·
+    <nav class="subnav" aria-label="Seções da comunidade">
+      <a routerLink="/artigos">Artigos</a>
+      <a routerLink="/app/grupos">Grupos de estudo</a>
       <a routerLink="/app/moderacao">Minhas denúncias e recursos</a>
-    </p>
+    </nav>
 
-    <form (ngSubmit)="createPost()" aria-label="Criar post">
-      <label>
+    <form class="card composer" (ngSubmit)="createPost()" aria-label="Criar post">
+      <label class="composer-main">
         Novo post
         <textarea
           class="field-textarea"
@@ -91,10 +92,16 @@ import {
           Autorizo compartilhar esta referência publicamente (opt-in)
         </label>
       }
-      <button type="submit" class="btn btn-primary" [disabled]="publishing()">Publicar post</button>
+      <button
+        type="submit"
+        class="btn btn-primary publish"
+        [disabled]="publishing() || !content.trim()"
+      >
+        Publicar post
+      </button>
     </form>
 
-    <div role="tablist" aria-label="Listas da comunidade">
+    <div class="tabs" role="tablist" aria-label="Listas da comunidade">
       <button
         type="button"
         role="tab"
@@ -151,12 +158,74 @@ import {
     }
   `,
   styles: `
-    form {
+    .subnav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .subnav a {
+      padding: 0.45rem 0.9rem;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-pill);
+      background: var(--color-surface-raised);
+      color: var(--color-text);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .subnav a:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary-hover);
+    }
+
+    .composer {
       display: grid;
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+      gap: 1rem;
       margin-bottom: 1.5rem;
     }
+
+    .composer label {
+      display: grid;
+      gap: 0.35rem;
+      align-content: start;
+    }
+
+    .composer-main {
+      grid-column: 1 / -1;
+    }
+
+    .composer textarea {
+      min-height: 7rem;
+    }
+
+    .publish {
+      grid-column: 1 / -1;
+      justify-self: end;
+      min-width: 12rem;
+      min-height: 3rem;
+      padding-inline: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tabs .btn[aria-selected='true'] {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
     .notice-error {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-danger);
+      border-radius: var(--radius-md);
+      background: var(--color-danger-bg);
       color: var(--color-danger);
     }
   `,

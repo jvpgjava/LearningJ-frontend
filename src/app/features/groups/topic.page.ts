@@ -11,6 +11,7 @@ import { ReportButtonComponent } from '../community/components/report-button.com
 import { SafeMarkdownComponent } from '../community/components/safe-markdown.component';
 import { CommunityApiService } from '../community/data-access/community-api.service';
 import { mergeById, type Reply, type Topic } from '../community/data-access/community.models';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 /** Tópico do fórum (C04): respostas por cursor e solução aceita. */
 @Component({
@@ -38,7 +39,8 @@ import { mergeById, type Reply, type Topic } from '../community/data-access/comm
       <h1>{{ topic()!.title }}</h1>
       <p class="muted">
         <a [routerLink]="['/usuarios', topic()!.authorId]">Autor do tópico</a> ·
-        {{ topic()!.status === 'OPEN' ? 'aberto' : 'fechado' }} · {{ topic()!.createdAt }}
+        {{ topic()!.status === 'OPEN' ? 'aberto' : 'fechado' }} ·
+        {{ formatDateTime(topic()!.createdAt) }}
       </p>
       <app-safe-markdown [content]="topic()!.content" />
       @if (error()) {
@@ -105,7 +107,7 @@ import { mergeById, type Reply, type Topic } from '../community/data-access/comm
               }
               <p class="muted">
                 <a [routerLink]="['/usuarios', reply.authorId]">Autor da resposta</a> ·
-                {{ reply.createdAt }}
+                {{ formatDateTime(reply.createdAt) }}
               </p>
               @if (editingReplyId() === reply.id) {
                 <form (ngSubmit)="saveReply(reply)" aria-label="Editar resposta">
@@ -234,6 +236,7 @@ import { mergeById, type Reply, type Topic } from '../community/data-access/comm
   `,
 })
 export class TopicPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly api = inject(CommunityApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

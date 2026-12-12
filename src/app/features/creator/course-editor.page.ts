@@ -45,6 +45,7 @@ import {
   type MaterialIndexStatus,
 } from '../ai/data-access/ai.models';
 import { KnowledgeApiService } from '../ai/data-access/knowledge-api.service';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'conflict' | 'error';
 
@@ -84,7 +85,7 @@ function formatBytes(bytes: number): string {
         Status: <strong>{{ statusLabel(course()!.status) }}</strong> · Versão
         {{ course()?.version }}
         @if (course()?.scheduledAt) {
-          · Publicação agendada para {{ course()?.scheduledAt }}
+          · Publicação agendada para {{ formatDateTime(course()?.scheduledAt) }}
         }
       </p>
 
@@ -731,7 +732,9 @@ function formatBytes(bytes: number): string {
           <ul>
             @for (revision of revisions(); track revision.id) {
               <li>
-                Versão {{ revision.version }} — {{ revision.title }} ({{ revision.createdAt }})
+                Versão {{ revision.version }} — {{ revision.title }} ({{
+                  formatDateTime(revision.createdAt)
+                }})
                 <button
                   type="button"
                   class="btn btn-secondary"
@@ -852,6 +855,7 @@ function formatBytes(bytes: number): string {
   `,
 })
 export class CourseEditorPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly route = inject(ActivatedRoute);
   private readonly creator = inject(CreatorApiService);
   private readonly materialsApi = inject(MaterialApiService);

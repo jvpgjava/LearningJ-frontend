@@ -21,6 +21,7 @@ import {
   VALIDATION_STATUS_LABELS,
 } from '../data-access/challenge.models';
 import { CodeEditorComponent } from '../arena/code-editor.component';
+import { formatDateTimePtBr } from '../../../shared/format-date';
 
 /**
  * Gestão de desafios (F05/E09, permissão challenge:manage). Aqui — e só
@@ -569,7 +570,7 @@ export class CreatorChallengesPageComponent implements OnInit {
     try {
       const result = await firstValueFrom(this.api.validateChallenge(challenge.id));
       this.actionInfo.set(
-        `Validação enfileirada (job ${result.jobRef}, expira em ${result.expiresAt}).`,
+        `Validação enfileirada (job ${result.jobRef}, expira em ${formatDateTimePtBr(result.expiresAt)}).`,
       );
       await this.load();
     } catch (error) {

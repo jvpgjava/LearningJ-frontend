@@ -16,6 +16,7 @@ import {
   type CoauthorRole,
   type EditorialReview,
 } from '../community/data-access/community.models';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 /**
  * Editor de artigos do criador (C03): rascunho Markdown/LaTeX (texto),
@@ -118,7 +119,7 @@ import {
             }}
             · versão {{ article.version }}
             @if (article.scheduledAt) {
-              · agendado para {{ article.scheduledAt }} (UTC)
+              · agendado para {{ formatDateTime(article.scheduledAt) }}
             }
             <div class="actions">
               <button type="button" class="btn btn-secondary" (click)="edit(article)">
@@ -224,7 +225,11 @@ import {
         <h3>Versões</h3>
         <ul>
           @for (revision of revisions(); track revision.id) {
-            <li>Versão {{ revision.version }} — {{ revision.title }} ({{ revision.createdAt }})</li>
+            <li>
+              Versão {{ revision.version }} — {{ revision.title }} ({{
+                formatDateTime(revision.createdAt)
+              }})
+            </li>
           }
         </ul>
         <h3>Revisão editorial</h3>
@@ -235,7 +240,7 @@ import {
               @if (review.note) {
                 — {{ review.note }}
               }
-              ({{ review.createdAt }})
+              ({{ formatDateTime(review.createdAt) }})
             </li>
           }
         </ul>
@@ -271,6 +276,7 @@ import {
   `,
 })
 export class CreatorArticlesPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly api = inject(CommunityApiService);
   private readonly toast = inject(ToastService);
   readonly session = inject(SessionService);

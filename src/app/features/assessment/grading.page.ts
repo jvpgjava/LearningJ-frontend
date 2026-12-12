@@ -12,6 +12,7 @@ import type {
   ManualScoreRequest,
 } from '../education/data-access/assessment.models';
 import { ATTEMPT_STATUS_LABELS } from '../education/data-access/assessment.models';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 /**
  * Correção docente de uma tentativa (E06). Visão do criador: gabarito e
@@ -48,9 +49,8 @@ import { ATTEMPT_STATUS_LABELS } from '../education/data-access/assessment.model
 
       @if (grade()) {
         <p>
-          Correção registrada em {{ grade()?.gradedAt }} — nota {{ grade()?.score }} ({{
-            grade()?.passed ? 'aprovado' : 'reprovado'
-          }}).
+          Correção registrada em {{ formatDateTime(grade()?.gradedAt) }} — nota
+          {{ grade()?.score }} ({{ grade()?.passed ? 'aprovado' : 'reprovado' }}).
           @if (grade()?.feedback) {
             Comentário: {{ grade()?.feedback }}
           }
@@ -150,6 +150,7 @@ import { ATTEMPT_STATUS_LABELS } from '../education/data-access/assessment.model
   `,
 })
 export class GradingPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly api = inject(AssessmentApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);

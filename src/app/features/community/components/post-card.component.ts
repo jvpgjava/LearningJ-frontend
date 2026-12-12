@@ -14,6 +14,7 @@ import {
 } from '../data-access/community.models';
 import { ReportButtonComponent } from './report-button.component';
 import { SafeMarkdownComponent } from './safe-markdown.component';
+import { formatDateTimePtBr } from '../../../shared/format-date';
 
 @Component({
   selector: 'app-post-card',
@@ -23,7 +24,9 @@ import { SafeMarkdownComponent } from './safe-markdown.component';
     <article class="post">
       <header>
         <a [routerLink]="['/usuarios', post().authorId]">{{ post().authorDisplayName }}</a>
-        <span class="muted"> · {{ post().createdAt }} · {{ visibilityLabel() }}</span>
+        <span class="muted">
+          · {{ formatDateTime(post().createdAt) }} · {{ visibilityLabel() }}</span
+        >
         @if (post().status !== 'PUBLISHED') {
           <span class="muted"> · {{ post().status === 'HIDDEN' ? 'oculto' : 'removido' }}</span>
         }
@@ -156,36 +159,88 @@ import { SafeMarkdownComponent } from './safe-markdown.component';
   `,
   styles: `
     .post {
-      padding: 1rem;
+      padding: 1.25rem;
       margin-bottom: 1rem;
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
       background: var(--color-surface-raised);
+      box-shadow: var(--shadow-md);
     }
+
+    .post header {
+      margin-bottom: 0.75rem;
+    }
+
+    .post header a {
+      font-weight: 750;
+      text-decoration: none;
+    }
+
+    .post header a:hover {
+      text-decoration: underline;
+    }
+
     .muted {
       color: var(--color-text-muted);
+      font-size: 0.92rem;
     }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.25rem;
+      gap: 0.35rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border);
     }
-    pre {
-      overflow-x: auto;
-      padding: 0.75rem 1rem;
-      border-radius: var(--radius-md);
-      background: var(--color-surface);
+
+    .actions .btn {
+      min-height: 2.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.92rem;
     }
+
+    .actions .btn[aria-pressed='true'] {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
     .comments {
       list-style: none;
-      padding-left: 0;
+      margin: 1rem 0;
+      padding: 0 0 0 1rem;
+      border-left: 3px solid var(--color-border);
+      display: grid;
+      gap: 1rem;
     }
+
+    form {
+      display: grid;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    form label {
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    form .btn {
+      justify-self: end;
+    }
+
     .notice-error {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-danger);
+      border-radius: var(--radius-md);
+      background: var(--color-danger-bg);
       color: var(--color-danger);
     }
   `,
 })
 export class PostCardComponent {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly api = inject(CommunityApiService);
   private readonly toast = inject(ToastService);
 

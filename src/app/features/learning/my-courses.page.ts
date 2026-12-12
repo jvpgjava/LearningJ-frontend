@@ -7,6 +7,7 @@ import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
 import type { Enrollment } from '../education/data-access/education.models';
 import { ENROLLMENT_STATUS_LABELS } from '../education/data-access/education.models';
 import { LearningApiService } from '../education/data-access/learning-api.service';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 @Component({
   selector: 'app-my-courses-page',
@@ -39,7 +40,7 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
                 {{ statusLabel(enrollment.status) }} · Progresso: {{ enrollment.progressPercent }}%
               </p>
               @if (enrollment.completedAt) {
-                <p class="meta">Concluído em {{ enrollment.completedAt }}</p>
+                <p class="meta">Concluído em {{ formatDateTime(enrollment.completedAt) }}</p>
               }
               <p>
                 @if (enrollment.status !== 'CANCELLED') {
@@ -118,6 +119,7 @@ import { LearningApiService } from '../education/data-access/learning-api.servic
   `,
 })
 export class MyCoursesPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly learning = inject(LearningApiService);
   private readonly toast = inject(ToastService);
 

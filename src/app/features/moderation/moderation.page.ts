@@ -13,6 +13,7 @@ import {
   type ModerationActionType,
   type ModerationCase,
 } from '../community/data-access/community.models';
+import { formatDateTimePtBr } from '../../shared/format-date';
 
 /**
  * Painel de moderação humana (C05), só com content:moderate (guard de UX;
@@ -77,7 +78,7 @@ import {
               @if (report.details) {
                 — {{ report.details }}
               }
-              ({{ report.createdAt }})
+              ({{ formatDateTime(report.createdAt) }})
             </li>
           }
         </ul>
@@ -88,7 +89,9 @@ import {
           <ul>
             @for (action of selected()!.actions; track action.id) {
               <li>
-                {{ actionLabel(action.action) }} — {{ action.reason }} ({{ action.createdAt }})
+                {{ actionLabel(action.action) }} — {{ action.reason }} ({{
+                  formatDateTime(action.createdAt)
+                }})
               </li>
             }
           </ul>
@@ -125,7 +128,11 @@ import {
       <ul class="appeals">
         @for (appeal of appeals(); track appeal.id) {
           <li>
-            <p>Recurso do caso {{ appeal.caseId }}: {{ appeal.reason }} ({{ appeal.createdAt }})</p>
+            <p>
+              Recurso do caso {{ appeal.caseId }}: {{ appeal.reason }} ({{
+                formatDateTime(appeal.createdAt)
+              }})
+            </p>
             <label>
               Motivo da decisão
               <input
@@ -181,6 +188,7 @@ import {
   `,
 })
 export class ModerationPageComponent implements OnInit {
+  protected readonly formatDateTime = formatDateTimePtBr;
   private readonly api = inject(CommunityApiService);
   private readonly toast = inject(ToastService);
 
