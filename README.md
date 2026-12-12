@@ -29,10 +29,12 @@ que o aluno descobre o que estudar, o criador publica o que sabe e a administra�
 cuida de quem pode fazer o quê — tudo sobre os contratos reais do backend, sem dado
 mockado fingindo ser sucesso.
 
-Até a fase **W05** (concluída em 11/12/2026, junto da F03 do backend), a web já entrega
+Até a fase **W06** (concluída em 12/12/2026, junto da F04 do backend), a web já entrega
 catálogo público, estudo com progresso e notas, avaliações com timer do servidor,
-trilhas com projetos, certificados com verificação pública, Creator Studio completo e
-painel de administração de acessos. A especificação detalhada do componente, com
+trilhas com projetos, certificados com verificação pública, Creator Studio completo,
+painel de administração de acessos e o tutor contextual de IA com streaming, fontes
+citadas e quotas. A geração de autoria (questões/flashcards/rascunhos) depende da
+fase A05/F05 do backend e ainda não existe. A especificação detalhada do componente, com
 checklists por fase e status comprovado, está em
 [apps/web/README.md](apps/web/README.md).
 
@@ -79,13 +81,14 @@ ficam em [apps/web/README.md](apps/web/README.md).
 | Certificados | `/app/certificados`, `/certificados/verificar` | Lista, download do PDF do servidor, opt-in de compartilhamento e verificação pública. |
 | Creator Studio | `/creator`, `/creator/cursos/:id` | Autoria com autosave e versão otimista, materiais com upload assinado e quarentena, questões/quizzes, correção docente, trilhas, revisão e publicação. |
 | Administração de acessos | `/admin/acessos` | Papéis, concessões e revogação, organizações e decisão sobre pedidos de criador. |
+| Tutor e IA | `/app/tutor/:courseId`, `/admin/ia` | Chat contextual do curso/aula com streaming SSE e botão parar, fontes citadas (com estado revogado), histórico por cursor, quota do dia, index-status/reindex de materiais no Creator Studio e políticas de quota (`ai:manage`). |
 
 ### Angular standalone, Signals e rotas lazy
 
 Componentes standalone com TypeScript estrito, Signals para estado de interface e
 RxJS para fluxos assíncronos. As rotas mais pesadas (avaliações, trilhas, certificados)
 são lazy-loaded com `loadComponent`, o que mantém o bundle inicial dentro do budget
-(489,54 kB; 114,56 kB transferidos na medição de W05).
+(457,49 kB; 110,99 kB transferidos na medição de W06).
 
 ### Sessão BFF: nenhum token no JavaScript
 
@@ -125,10 +128,10 @@ contraste WCAG 2.2 AA verificado em todos os pares de cores dos tokens.
 ### Testes
 
 Vitest 5 para unitários com cobertura (meta 85% linhas/statements/funções, 80%
-branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição de W05:
-**321 testes unitários** passando, cobertura de linhas de 96,66% e **65 testes E2E**
+branches) e Playwright 1.66 (Chromium desktop e mobile) para E2E. Na medição de W06:
+**349 testes unitários** passando, cobertura de linhas de 95,49% e **75 testes E2E**
 passando (1 ignorado por design, pois o menu móvel só existe no viewport móvel), além
-de lint e format-check limpos.
+de lint limpo.
 
 ## Perfis de Acesso
 
@@ -152,10 +155,12 @@ feita pelo backend (Identity) e pode ser revogada a qualquer momento no painel a
 | W03 | Catálogo público e Creator Studio | ✅ Concluída em 11/12/2026 |
 | W04 | Aprendizagem: matrícula, progresso, notas, favoritos | ✅ Concluída em 11/12/2026 |
 | W05 | Avaliações, trilhas, projetos e certificados | ✅ Concluída em 11/12/2026 |
-| W06 | Tutor e IA de autoria (chat contextual, streaming, fontes, quotas, revisão humana) | ⏳ Próxima fase web (F04) — não implementada |
+| W06 | Tutor contextual (streaming, fontes, quotas, index-status/reindex, políticas de IA) | ✅ Concluída em 12/12/2026 — geração de autoria pendente de A05/F05 |
 | W07–W10 | Code Arena, social/blog, temas/notificações, qualidade e release | 📋 Planejadas na especificação |
 
-Pendências conhecidas, registradas com honestidade: o backend ainda não tem
+Pendências conhecidas, registradas com honestidade: a geração de autoria por IA
+(questões/flashcards/rascunhos com revisão humana) aguarda a fase A05/F05 do backend
+— não há UI simulada para ela. O backend ainda não tem
 `GET /creator/paths` (a página do criador lista trilhas publicadas e as criadas na
 sessão) nem lista de quizzes publicados de um curso para o aluno (a avaliação abre
 pelo link direto do quiz). E o ponto mais importante: a **validação viva de ponta a
@@ -182,7 +187,7 @@ rodando** (gateway, Keycloak, Redis e PostgreSQL — ver o
 interface abre, mas as telas mostram os erros de conexão como eles são.
 
 ```bash
-npm test                  # Vitest (321 testes)
+npm test                  # Vitest (349 testes)
 npm run test:coverage     # Vitest com cobertura
 npm run e2e               # Playwright (Chromium desktop + mobile)
 npm run lint              # ESLint
