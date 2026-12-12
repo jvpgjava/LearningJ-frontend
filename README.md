@@ -18,7 +18,7 @@ paywall. A especificação completa do componente está em
 npm ci
 npm start                 # dev em http://localhost:4200
 npm run build:prod        # build de produção
-npm test                  # Vitest (229 testes)
+npm test                  # Vitest (321 testes)
 npm run test:coverage     # Vitest com cobertura
 npm run e2e               # Playwright (Chromium desktop + mobile)
 npm run lint              # ESLint
@@ -54,7 +54,7 @@ O Playwright precisa do navegador instalado uma vez: `npx playwright install chr
   implementado depois da medição de W02 e os formatos assumidos foram substituídos):
   `GET /bff/csrf` responde `{"csrfToken"}`; `GET /bff/session` responde
   `{"authenticated", "subject", "displayName", "expiresAt"?, "user": {"id", "email",
-  "displayName", "roles"}}`; `GET /api/v1/me/permissions` responde
+"displayName", "roles"}}`; `GET /api/v1/me/permissions` responde
   `{global, scoped}`. A validação viva de ponta a ponta com o backend real fica
   pendente de execução na máquina do João (nesta VM não há backend/Keycloak/Postgres).
 
@@ -91,25 +91,24 @@ reais do education-service, conferidos item a item contra o código Java e a se�
   (sem `innerHTML`); vídeo é link externo com `rel="noopener"`.
 - Erros de backend (503, 404, 409, rede) são exibidos com honestidade e com nova
   tentativa; nada é mockado como sucesso.
-- Pendências conhecidas (não são defeitos da UI): o gateway ainda não tem rotas para
+- Pendências conhecidas (não são defeitos da UI): na F03 o gateway passou a rotear
   `GET /api/v1/creator/dashboard`, `GET /api/v1/creator/review-queue` e
-  `GET /api/v1/me/bookmarks` — essas três chamadas retornam 404 até o gateway
-  adicioná-las, e a UI exibe a indisponibilidade. Não existe endpoint de lista de
-  materiais para o aluno (só `GET /creator/courses/{id}/materials`); a página de
-  estudo não lista materiais do curso. A validação viva de ponta a ponta com o
-  backend real fica pendente de execução na máquina do João.
+  `GET /api/v1/me/bookmarks`, e o backend ganhou `GET /api/v1/courses/{id}/materials`
+  (só VALIDATED), que o detalhe do curso passou a listar para o aluno matriculado.
+  A validação viva de ponta a ponta com o backend real fica pendente de execução na
+  máquina do João.
 
 Resultados medidos em 11/12/2026 (Node 24.22.1, Angular 22.3.3):
 
-| Verificação             | Resultado                                                                              |
-| ----------------------- | -------------------------------------------------------------------------------------- |
-| `npm run build:prod`    | OK — bundle inicial 475,57 kB (113,03 kB transferidos), dentro dos budgets             |
-| `npm test`              | 229 testes, 229 passaram (37 arquivos)                                                 |
+| Verificação             | Resultado                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `npm run build:prod`    | OK — bundle inicial 475,57 kB (113,03 kB transferidos), dentro dos budgets            |
+| `npm test`              | 229 testes, 229 passaram (37 arquivos)                                                |
 | `npm run test:coverage` | linhas 95,71%, statements 95,62%, funções 87,00%, branches 80,20% (meta: 85/85/85/80) |
-| `npm run e2e`           | 45 passaram, 1 ignorado por design (menu móvel só existe no viewport móvel)            |
-| `npm run lint`          | sem erros                                                                              |
-| `npm run format:check`  | sem divergências                                                                       |
-| Segredos                | nenhum segredo no código-fonte ou bundle; nenhum `bypassSecurityTrustHtml`             |
+| `npm run e2e`           | 45 passaram, 1 ignorado por design (menu móvel só existe no viewport móvel)           |
+| `npm run lint`          | sem erros                                                                             |
+| `npm run format:check`  | sem divergências                                                                      |
+| Segredos                | nenhum segredo no código-fonte ou bundle; nenhum `bypassSecurityTrustHtml`            |
 
 Resultados medidos em 11/12/2026 (Node 24.22.1, Angular 22.3.3):
 
@@ -149,6 +148,67 @@ Resultados medidos em 11/12/2026 (Node 24.22.1, Angular 22.3.3):
 | Contraste               | todos os pares de cores ≥ 4,5:1                                                       |
 | Segredos                | nenhum segredo no código-fonte; nenhum `bypassSecurityTrustHtml`                      |
 
+## Status — fase W05 (avaliações e trilhas) concluída em 11/12/2026
+
+Backend E06–E08 já implementado e publicado (exceto o commit de docs); a UI consome
+os DTOs reais do education-service, conferidos item a item contra o `openapi.yaml` e
+os records Java (`AssessmentResponses`, `PathResponses`, `CertificateResponses`) —
+nenhum formato foi assumido.
+
+- Avaliações (`/creator/cursos/:courseId/avaliacoes`, `/app/avaliacoes/:quizId`,
+  `/app/tentativas/:attemptId`): editor de questões com as regras de opções do backend
+  (discursiva sem opções; V/F com 2 opções e uma correta; escolha única com exatamente
+  uma correta; múltiplas respostas com ao menos uma correta) e edição que cria nova
+  versão sem alterar tentativas antigas; criação de quiz (nota mínima, duração,
+  máximo de tentativas, política de feedback), adição de questões com pontos,
+  publicação (exige ao menos uma questão) e rubricas.
+- Tentativa com timer sincronizado com o servidor: prazo `startedAt + durationMinutes`
+  do backend e instante "agora" pelo header `Date` da resposta (com fallback ao
+  relógio local); ao expirar, envia automaticamente uma única vez — `late` e nota são
+  do servidor. Reenvio idempotente é do servidor.
+- Feedback conforme a política, sem gabarito no cliente: a UI do aluno só exibe
+  acerto/nota por questão e comentário quando o backend os devolve (FULL + GRADED) e
+  a nota total só quando o backend a devolve (política diferente de NONE + GRADED);
+  com correção manual pendente mostra "aguardando correção" e nenhuma nota. As opções
+  da tentativa chegam com `correct: null` e nunca são usadas para calcular acerto.
+- Correção docente (`/creator/quizzes/:quizId/tentativas`,
+  `/creator/tentativas/:attemptId`): lista de tentativas com nota/aprovação/atraso e
+  correção manual com nota 0–1 por questão, comentário por questão e geral; a
+  correção registrada é exibida quando existe; tentativa em andamento não pode ser
+  corrigida.
+- Trilhas (`/trilhas`, `/trilhas/:id`, `/creator/trilhas`): lista, detalhe com cursos
+  em ordem, pré-requisitos e progresso do aluno, entrega de projeto com URL https
+  (só link externo, o servidor nunca a busca) e revisão com feedback no Creator
+  Studio. Publicar exige cursos publicados (regra do servidor).
+- Certificados (`/app/certificados`, `/certificados/verificar`,
+  `/certificados/verificar/:code`): lista com código, download do PDF gerado no
+  servidor, compartilhamento opt-in e verificação pública sem autenticação, que mostra
+  o título do curso só com opt-in, identifica revogado e não vaza dados do aluno.
+- Materiais validados (`GET /api/v1/courses/{id}/materials`): o detalhe do curso
+  lista os materiais validados para o aluno matriculado; arquivo em quarentena nunca
+  aparece.
+- Rotas W05 são lazy-loaded (`loadComponent`); o bundle inicial voltou para dentro do
+  budget (489,54 kB). Erros de backend (404, 409, 500, 503, rede) são exibidos com
+  honestidade e com nova tentativa; nada é mockado como sucesso.
+- Pendências conhecidas (não são defeitos da UI): o backend não tem `GET /creator/paths`
+  (lista de trilhas próprias do criador) — a página do criador lista as trilhas
+  publicadas e as criadas na sessão; não há endpoint de lista de quizzes publicados
+  de um curso para o aluno — a avaliação é aberta pelo link direto do quiz. A
+  validação viva de ponta a ponta com o backend real fica pendente de execução na
+  máquina do João.
+
+Resultados medidos em 11/12/2026 (Node 24.22.1, Angular 22.3.3):
+
+| Verificação             | Resultado                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `npm run build:prod`    | OK — bundle inicial 489,54 kB (114,56 kB transferidos), dentro dos budgets            |
+| `npm test`              | 321 testes, 321 passaram (47 arquivos)                                                |
+| `npm run test:coverage` | linhas 96,66%, statements 96,03%, funções 85,00%, branches 80,88% (meta: 85/85/85/80) |
+| `npm run e2e`           | 65 passaram, 1 ignorado por design (menu móvel só existe no viewport móvel)           |
+| `npm run lint`          | sem erros                                                                             |
+| `npm run format:check`  | sem divergências                                                                      |
+| Segredos                | nenhum segredo no código-fonte ou bundle; nenhum `bypassSecurityTrustHtml`            |
+
 ## Segurança
 
 - Nenhuma credencial, chave de IA, client secret ou token em `environment.ts`, bundle,
@@ -160,5 +220,5 @@ Resultados medidos em 11/12/2026 (Node 24.22.1, Angular 22.3.3):
 
 ## Próxima fase
 
-W05 — Avaliações e trilhas (editor de questões/quiz, tentativas, correção docente,
-trilhas, certificados). Não implementada.
+W06 — Tutor e IA de autoria (chat contextual, streaming, fontes, quotas, geração de
+questões e revisão humana). Não implementada.
