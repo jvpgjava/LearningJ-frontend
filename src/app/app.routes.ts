@@ -11,18 +11,7 @@ import {
   moderationGuard,
   themeManageGuard,
 } from './core/auth/auth.guard';
-import { AccessAdminPageComponent } from './features/admin/access-admin.page';
-import { AppHomePageComponent } from './features/app-home/app-home.page';
-import { LoginPageComponent } from './features/auth/login.page';
-import { CatalogPageComponent } from './features/catalog/catalog.page';
-import { CourseDetailPageComponent } from './features/catalog/course-detail.page';
-import { CreatorCoursesPageComponent } from './features/creator/creator-courses.page';
-import { CreatorDashboardPageComponent } from './features/creator/creator-dashboard.page';
-import { DemoPageComponent } from './features/demo/demo.page';
 import { HomePageComponent } from './features/home/home.page';
-import { MyCoursesPageComponent } from './features/learning/my-courses.page';
-import { StudyPageComponent } from './features/learning/study.page';
-import { ProfilePageComponent } from './features/profile/profile.page';
 
 export const routes: Routes = [
   {
@@ -36,22 +25,24 @@ export const routes: Routes = [
       },
       {
         path: 'componentes',
-        component: DemoPageComponent,
+        loadComponent: () => import('./features/demo/demo.page').then((m) => m.DemoPageComponent),
         title: 'Componentes — LearningJ',
       },
       {
         path: 'entrar',
-        component: LoginPageComponent,
+        loadComponent: () => import('./features/auth/login.page').then((m) => m.LoginPageComponent),
         title: 'Entrar — LearningJ',
       },
       {
         path: 'cursos',
-        component: CatalogPageComponent,
+        loadComponent: () =>
+          import('./features/catalog/catalog.page').then((m) => m.CatalogPageComponent),
         title: 'Cursos — LearningJ',
       },
       {
         path: 'cursos/:slug',
-        component: CourseDetailPageComponent,
+        loadComponent: () =>
+          import('./features/catalog/course-detail.page').then((m) => m.CourseDetailPageComponent),
         title: 'Curso — LearningJ',
       },
       {
@@ -95,22 +86,26 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: AppHomePageComponent,
+        loadComponent: () =>
+          import('./features/app-home/app-home.page').then((m) => m.AppHomePageComponent),
         title: 'Área do aluno — LearningJ',
       },
       {
         path: 'perfil',
-        component: ProfilePageComponent,
+        loadComponent: () =>
+          import('./features/profile/profile.page').then((m) => m.ProfilePageComponent),
         title: 'Meu perfil — LearningJ',
       },
       {
         path: 'meus-cursos',
-        component: MyCoursesPageComponent,
+        loadComponent: () =>
+          import('./features/learning/my-courses.page').then((m) => m.MyCoursesPageComponent),
         title: 'Meus cursos — LearningJ',
       },
       {
         path: 'estudar/:curso/:aula',
-        component: StudyPageComponent,
+        loadComponent: () =>
+          import('./features/learning/study.page').then((m) => m.StudyPageComponent),
         title: 'Estudar — LearningJ',
       },
       {
@@ -237,13 +232,19 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: CreatorDashboardPageComponent,
+        loadComponent: () =>
+          import('./features/creator/creator-dashboard.page').then(
+            (m) => m.CreatorDashboardPageComponent,
+          ),
         canActivate: [creatorGuard],
         title: 'Creator Studio — LearningJ',
       },
       {
         path: 'cursos',
-        component: CreatorCoursesPageComponent,
+        loadComponent: () =>
+          import('./features/creator/creator-courses.page').then(
+            (m) => m.CreatorCoursesPageComponent,
+          ),
         canActivate: [creatorGuard],
         title: 'Meus cursos — LearningJ',
       },
@@ -318,7 +319,8 @@ export const routes: Routes = [
     children: [
       {
         path: 'acessos',
-        component: AccessAdminPageComponent,
+        loadComponent: () =>
+          import('./features/admin/access-admin.page').then((m) => m.AccessAdminPageComponent),
         canActivate: [adminGuard],
         title: 'Painel de acessos — LearningJ',
       },

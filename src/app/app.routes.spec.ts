@@ -15,10 +15,10 @@ function lazyRoutes(list: readonly Route[]): Route[] {
   return found;
 }
 
-describe('app.routes (W05 lazy loading)', () => {
-  it('todas as páginas W05 são lazy-loaded e resolvem o componente certo', async () => {
+describe('app.routes (lazy loading W05/W10)', () => {
+  it('todas as páginas exceto home/layouts são lazy-loaded e resolvem o componente certo', async () => {
     const lazy = lazyRoutes(routes);
-    expect(lazy.length).toBe(33);
+    expect(lazy.length).toBe(44);
     const resolved = await Promise.all(
       lazy.map(async (route) => {
         const component = (await route.loadComponent!()) as unknown as { name: string };
@@ -49,6 +49,17 @@ describe('app.routes (W05 lazy loading)', () => {
         'GamificationPageComponent',
         'AppearancePageComponent',
         'ThemesAdminPageComponent',
+        'DemoPageComponent',
+        'LoginPageComponent',
+        'CatalogPageComponent',
+        'CourseDetailPageComponent',
+        'AppHomePageComponent',
+        'ProfilePageComponent',
+        'MyCoursesPageComponent',
+        'StudyPageComponent',
+        'CreatorDashboardPageComponent',
+        'CreatorCoursesPageComponent',
+        'AccessAdminPageComponent',
       ]),
     );
   });
