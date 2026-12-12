@@ -1,4 +1,8 @@
-# Web — Angular 22
+<p align="center"><strong>LearningJ · Web</strong></p>
+<p align="center"><em>A experiência web do aprendizado aberto — catálogo, estudo, avaliações, trilhas, certificados e Creator Studio em Angular 22.</em></p>
+<p align="center"><a href="../../README.md">← Voltar ao README principal</a></p>
+
+---
 
 [Arquitetura e critérios comuns](../../README.md). Angular 22 com CLI, TypeScript strict, standalone, Signals, RxJS, Angular Router, formulários tipados (usar Signal Forms apenas se API estável e adequada), Angular Material/CDK seletivamente, CSS custom properties e design system próprio. Vitest como runner padrão, Playwright para E2E. SSR/hydration para catálogo e blog públicos quando validado, SPA para áreas privadas. Sem Docker. Uma aplicação, lazy loading por feature; sem microfrontends e sem NgRx obrigatório.
 
