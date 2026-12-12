@@ -28,34 +28,34 @@ export interface ThemeTokens {
 /**
  * Tokens da identidade JJNex (azul-marinho escuro, azul claro/ciano e
  * branco), espelhados nas custom properties de src/styles.css. É o
- * fallback local enquanto o contrato de temas do backend (C08) não
- * existe; quando ele chegar, os valores remotos devem ser validados
- * contra estas chaves antes de substituir qualquer token.
+ * fallback local do contrato de temas (C08): o escuro espelha o seed
+ * JJNex do backend; tokens remotos validados substituem estes valores
+ * via custom properties, e qualquer inválido volta para cá.
  */
 export const JJNEX_THEME_TOKENS: Readonly<Record<EffectiveTheme, Readonly<ThemeTokens>>> = {
   dark: {
-    bg: '#04101f',
-    surface: '#071a30',
-    surfaceRaised: '#0a2340',
-    header: '#051627',
-    border: '#1d3d5f',
+    bg: '#050d1f',
+    surface: '#0a1830',
+    surfaceRaised: '#0e2142',
+    header: '#050d1f',
+    border: '#1e3a5f',
     borderStrong: '#3d6a96',
     text: '#ffffff',
-    textMuted: '#c3d5e8',
+    textMuted: '#c7d8f2',
     primary: '#38bdf8',
     primaryHover: '#7dd3fc',
-    onPrimary: '#04263d',
-    accent: '#7dd3fc',
-    success: '#6ee7a8',
+    onPrimary: '#050d1f',
+    accent: '#22d3ee',
+    success: '#4ade80',
     successBg: '#0a2e22',
-    warning: '#ffd166',
+    warning: '#fbbf24',
     warningBg: '#33270a',
-    danger: '#ffb4b4',
+    danger: '#f87171',
     dangerBg: '#3a1620',
     dangerBtn: '#b4232e',
     onDanger: '#ffffff',
     focus: '#7dd3fc',
-    skeleton: '#12304f',
+    skeleton: '#12294d',
   },
   light: {
     bg: '#f2f7fc',

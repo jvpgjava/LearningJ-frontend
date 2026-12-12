@@ -157,3 +157,7 @@ export const CHALLENGE_MANAGE_PERMISSION = 'challenge:manage';
 
 /** Permissão real de moderação humana e revisão editorial (F06). */
 export const CONTENT_MODERATE_PERMISSION = 'content:moderate';
+
+/** Permissões reais de temas (F07): gerenciar e publicar/rollback. */
+export const THEME_MANAGE_PERMISSION = 'theme:manage';
+export const THEME_PUBLISH_PERMISSION = 'theme:publish';

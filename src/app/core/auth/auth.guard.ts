@@ -8,6 +8,7 @@ import {
   AI_MANAGE_PERMISSION,
   CHALLENGE_MANAGE_PERMISSION,
   CONTENT_MODERATE_PERMISSION,
+  THEME_MANAGE_PERMISSION,
 } from './models';
 import { SessionService } from './session.service';
 import { ToastService } from '../toast/toast.service';
@@ -118,4 +119,10 @@ export const challengeManageGuard: CanActivateFn = permissionGuard(
 export const moderationGuard: CanActivateFn = permissionGuard(
   CONTENT_MODERATE_PERMISSION,
   'Você não tem permissão para moderar conteúdo.',
+);
+
+/** Admin de temas (F07): exige theme:manage; publish/rollback pedem theme:publish no backend. */
+export const themeManageGuard: CanActivateFn = permissionGuard(
+  THEME_MANAGE_PERMISSION,
+  'Você não tem permissão para gerenciar temas.',
 );

@@ -16,7 +16,7 @@ function contrast(foreground: string, background: string): number {
 describe('tokens JJNex', () => {
   it('usa o escuro azul-marinho como padrão', () => {
     expect(DEFAULT_THEME).toBe('dark');
-    expect(JJNEX_THEME_TOKENS.dark.bg).toBe('#04101f');
+    expect(JJNEX_THEME_TOKENS.dark.bg).toBe('#050d1f');
     expect(JJNEX_THEME_TOKENS.dark.text).toBe('#ffffff');
   });
 

@@ -68,6 +68,8 @@ const KNOWN_CODE_MESSAGES: Readonly<Record<string, string>> = {
     'Execução de código desativada: o runner ainda não foi validado (gate R04). Nada foi executado.',
   challenge_validation_required: 'Publicação exige validação aprovada da versão atual no runner.',
   invalid_generation_output: 'A geração produziu saída fora do formato esperado e falhou.',
+  theme_slug_taken: 'Já existe um tema com esse slug. Escolha outro.',
+  validation_failed: 'Dados inválidos. Revise os campos e tente novamente.',
   provider_unavailable: 'Provedor de IA indisponível no momento. Tente novamente depois.',
 };
 

@@ -3,29 +3,29 @@
    (preferência salva ou toggle). Tokens espelhados em
    src/app/core/theme/theme-tokens.ts para o futuro contrato de temas. */
 :root {
-  --color-bg: #04101f;
-  --color-surface: #071a30;
-  --color-surface-raised: #0a2340;
-  --color-header: #051627;
-  --color-border: #1d3d5f;
+  --color-bg: #050d1f;
+  --color-surface: #0a1830;
+  --color-surface-raised: #0e2142;
+  --color-header: #050d1f;
+  --color-border: #1e3a5f;
   --color-border-strong: #3d6a96;
   --color-text: #ffffff;
-  --color-text-muted: #c3d5e8;
+  --color-text-muted: #c7d8f2;
   --color-primary: #38bdf8;
   --color-primary-hover: #7dd3fc;
-  --color-on-primary: #04263d;
-  --color-accent: #7dd3fc;
-  --color-success: #6ee7a8;
+  --color-on-primary: #050d1f;
+  --color-accent: #22d3ee;
+  --color-success: #4ade80;
   --color-success-bg: #0a2e22;
-  --color-warning: #ffd166;
+  --color-warning: #fbbf24;
   --color-warning-bg: #33270a;
-  --color-danger: #ffb4b4;
+  --color-danger: #f87171;
   --color-danger-bg: #3a1620;
   --color-danger-btn: #b4232e;
   --color-on-danger: #ffffff;
   --color-focus: #7dd3fc;
-  --color-skeleton: #12304f;
-  --gradient-hero: linear-gradient(135deg, #0a2340 0%, #06283f 55%, #04304a 100%);
+  --color-skeleton: #12294d;
+  --gradient-hero: linear-gradient(135deg, #0e2142 0%, #0a1830 55%, #050d1f 100%);
 
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
@@ -46,6 +46,10 @@
   --shadow-md: 0 4px 16px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 12px 36px rgb(0 0 0 / 0.45);
 
+  --motion-duration: 200ms;
+  --motion-easing: ease-in-out;
+  --heading-weight: 700;
+  --type-scale: 1.25;
   --max-content-width: 72rem;
   --header-height: 3.75rem;
 
@@ -109,6 +113,7 @@ h1,
 h2,
 h3,
 h4 {
+  font-weight: var(--heading-weight);
   line-height: 1.25;
   color: var(--color-text);
 }
@@ -261,9 +266,9 @@ button:not(.btn) {
   cursor: pointer;
   text-decoration: none;
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease;
+    background-color var(--motion-duration) var(--motion-easing),
+    border-color var(--motion-duration) var(--motion-easing),
+    color var(--motion-duration) var(--motion-easing);
 }
 
 button:not(.btn) {
@@ -483,4 +488,16 @@ textarea[aria-invalid='true'] {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Reduced motion da preferência do usuário (C08), além do media query. */
+:root[data-reduced-motion='true'] {
+  scroll-behavior: auto;
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
 }

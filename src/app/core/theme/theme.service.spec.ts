@@ -11,7 +11,7 @@ describe('ThemeService', () => {
     const service = TestBed.runInInjectionContext(() => new ThemeService());
     expect(service.preference()).toBe('dark');
     expect(service.effectiveTheme()).toBe('dark');
-    expect(service.tokens().bg).toBe('#04101f');
+    expect(service.tokens().bg).toBe('#050d1f');
     expect(service.tokens().primary).toBe('#38bdf8');
   });
 
